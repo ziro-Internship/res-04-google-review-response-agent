@@ -12,7 +12,7 @@
     "analysis_id": "AN00002",
     "review_id": "REV00002",
     "sentiment": "Positive",
-    "category": "Service",
+    "category": "Food Quality",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -20,10 +20,10 @@
   {
     "analysis_id": "AN00003",
     "review_id": "REV00003",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
@@ -38,10 +38,10 @@
   {
     "analysis_id": "AN00005",
     "review_id": "REV00005",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
@@ -66,7 +66,7 @@
     "analysis_id": "AN00008",
     "review_id": "REV00008",
     "sentiment": "Neutral",
-    "category": "Waiting Time",
+    "category": "Pricing",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -84,25 +84,25 @@
     "analysis_id": "AN00010",
     "review_id": "REV00010",
     "sentiment": "Negative",
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00011",
+    "review_id": "REV00011",
+    "sentiment": "Negative",
     "category": "Staff Behaviour",
     "risk_level": "High",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00011",
-    "review_id": "REV00011",
-    "sentiment": "Positive",
-    "category": "Service",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
     "analysis_id": "AN00012",
     "review_id": "REV00012",
     "sentiment": "Negative",
-    "category": "Food Quality",
+    "category": "Delivery",
     "risk_level": "Medium",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -111,95 +111,14 @@
     "analysis_id": "AN00013",
     "review_id": "REV00013",
     "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00014",
     "review_id": "REV00014",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00015",
-    "review_id": "REV00015",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00016",
-    "review_id": "REV00016",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00017",
-    "review_id": "REV00017",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00018",
-    "review_id": "REV00018",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00019",
-    "review_id": "REV00019",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00020",
-    "review_id": "REV00020",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00021",
-    "review_id": "REV00021",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00022",
-    "review_id": "REV00022",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00023",
-    "review_id": "REV00023",
     "sentiment": "Positive",
     "category": "Food Quality",
     "risk_level": "Low",
@@ -207,8 +126,53 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00024",
-    "review_id": "REV00024",
+    "analysis_id": "AN00015",
+    "review_id": "REV00015",
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00016",
+    "review_id": "REV00016",
+    "sentiment": "Neutral",
+    "category": "Pricing",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00017",
+    "review_id": "REV00017",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00018",
+    "review_id": "REV00018",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00019",
+    "review_id": "REV00019",
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00020",
+    "review_id": "REV00020",
     "sentiment": "Negative",
     "category": "Food Safety",
     "risk_level": "Critical",
@@ -216,10 +180,46 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00021",
+    "review_id": "REV00021",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00022",
+    "review_id": "REV00022",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00023",
+    "review_id": "REV00023",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00024",
+    "review_id": "REV00024",
+    "sentiment": "Neutral",
+    "category": "Pricing",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00025",
     "review_id": "REV00025",
     "sentiment": "Negative",
-    "category": "Delivery",
+    "category": "Food Quality",
     "risk_level": "Medium",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -228,16 +228,16 @@
     "analysis_id": "AN00026",
     "review_id": "REV00026",
     "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
+    "category": "Refund Request",
+    "risk_level": "High",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00027",
     "review_id": "REV00027",
-    "sentiment": "Positive",
-    "category": "Service",
+    "sentiment": "Neutral",
+    "category": "Pricing",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -246,7 +246,7 @@
     "analysis_id": "AN00028",
     "review_id": "REV00028",
     "sentiment": "Negative",
-    "category": "Hygiene",
+    "category": "Food Safety",
     "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
@@ -255,32 +255,23 @@
     "analysis_id": "AN00029",
     "review_id": "REV00029",
     "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00030",
     "review_id": "REV00030",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00031",
     "review_id": "REV00031",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00032",
-    "review_id": "REV00032",
     "sentiment": "Positive",
     "category": "Service",
     "risk_level": "Low",
@@ -288,26 +279,8 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00033",
-    "review_id": "REV00033",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00034",
-    "review_id": "REV00034",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00035",
-    "review_id": "REV00035",
+    "analysis_id": "AN00032",
+    "review_id": "REV00032",
     "sentiment": "Negative",
     "category": "Hygiene",
     "risk_level": "Critical",
@@ -315,21 +288,48 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00036",
-    "review_id": "REV00036",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "analysis_id": "AN00033",
+    "review_id": "REV00033",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00034",
+    "review_id": "REV00034",
+    "sentiment": "Neutral",
+    "category": "Pricing",
     "risk_level": "Low",
     "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00035",
+    "review_id": "REV00035",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00036",
+    "review_id": "REV00036",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00037",
     "review_id": "REV00037",
     "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
@@ -344,8 +344,8 @@
   {
     "analysis_id": "AN00039",
     "review_id": "REV00039",
-    "sentiment": "Positive",
-    "category": "Service",
+    "sentiment": "Neutral",
+    "category": "Pricing",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -353,105 +353,15 @@
   {
     "analysis_id": "AN00040",
     "review_id": "REV00040",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00041",
     "review_id": "REV00041",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00042",
-    "review_id": "REV00042",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00043",
-    "review_id": "REV00043",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00044",
-    "review_id": "REV00044",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00045",
-    "review_id": "REV00045",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00046",
-    "review_id": "REV00046",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00047",
-    "review_id": "REV00047",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00048",
-    "review_id": "REV00048",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00049",
-    "review_id": "REV00049",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00050",
-    "review_id": "REV00050",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00051",
-    "review_id": "REV00051",
     "sentiment": "Negative",
     "category": "Hygiene",
     "risk_level": "Critical",
@@ -459,17 +369,8 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00052",
-    "review_id": "REV00052",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00053",
-    "review_id": "REV00053",
+    "analysis_id": "AN00042",
+    "review_id": "REV00042",
     "sentiment": "Negative",
     "category": "Food Quality",
     "risk_level": "Medium",
@@ -477,8 +378,53 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00054",
-    "review_id": "REV00054",
+    "analysis_id": "AN00043",
+    "review_id": "REV00043",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00044",
+    "review_id": "REV00044",
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00045",
+    "review_id": "REV00045",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00046",
+    "review_id": "REV00046",
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00047",
+    "review_id": "REV00047",
+    "sentiment": "Negative",
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00048",
+    "review_id": "REV00048",
     "sentiment": "Negative",
     "category": "Refund Request",
     "risk_level": "High",
@@ -486,10 +432,64 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00055",
-    "review_id": "REV00055",
+    "analysis_id": "AN00049",
+    "review_id": "REV00049",
     "sentiment": "Positive",
     "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00050",
+    "review_id": "REV00050",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00051",
+    "review_id": "REV00051",
+    "sentiment": "Neutral",
+    "category": "Pricing",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00052",
+    "review_id": "REV00052",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00053",
+    "review_id": "REV00053",
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00054",
+    "review_id": "REV00054",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00055",
+    "review_id": "REV00055",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -506,33 +506,15 @@
   {
     "analysis_id": "AN00057",
     "review_id": "REV00057",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00058",
     "review_id": "REV00058",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00059",
-    "review_id": "REV00059",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00060",
-    "review_id": "REV00060",
     "sentiment": "Neutral",
     "category": "Waiting Time",
     "risk_level": "Low",
@@ -540,20 +522,38 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00059",
+    "review_id": "REV00059",
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00060",
+    "review_id": "REV00060",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00061",
     "review_id": "REV00061",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00062",
     "review_id": "REV00062",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
@@ -569,8 +569,8 @@
   {
     "analysis_id": "AN00064",
     "review_id": "REV00064",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
+    "sentiment": "Positive",
+    "category": "Food Quality",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -578,10 +578,10 @@
   {
     "analysis_id": "AN00065",
     "review_id": "REV00065",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
@@ -596,8 +596,8 @@
   {
     "analysis_id": "AN00067",
     "review_id": "REV00067",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -614,9 +614,9 @@
   {
     "analysis_id": "AN00069",
     "review_id": "REV00069",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
@@ -633,23 +633,14 @@
     "analysis_id": "AN00071",
     "review_id": "REV00071",
     "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00072",
     "review_id": "REV00072",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00073",
-    "review_id": "REV00073",
     "sentiment": "Negative",
     "category": "Delivery",
     "risk_level": "Medium",
@@ -657,17 +648,35 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00073",
+    "review_id": "REV00073",
+    "sentiment": "Neutral",
+    "category": "Pricing",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00074",
     "review_id": "REV00074",
     "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00075",
     "review_id": "REV00075",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00076",
+    "review_id": "REV00076",
     "sentiment": "Negative",
     "category": "Hygiene",
     "risk_level": "Critical",
@@ -675,19 +684,10 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00076",
-    "review_id": "REV00076",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
     "analysis_id": "AN00077",
     "review_id": "REV00077",
     "sentiment": "Positive",
-    "category": "Service",
+    "category": "Food Quality",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -696,7 +696,7 @@
     "analysis_id": "AN00078",
     "review_id": "REV00078",
     "sentiment": "Negative",
-    "category": "Food Safety",
+    "category": "Hygiene",
     "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
@@ -705,25 +705,25 @@
     "analysis_id": "AN00079",
     "review_id": "REV00079",
     "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
+    "category": "Food Safety",
+    "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00080",
     "review_id": "REV00080",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
-    "requires_escalation": false,
+    "sentiment": "Negative",
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00081",
     "review_id": "REV00081",
-    "sentiment": "Neutral",
-    "category": "Pricing",
+    "sentiment": "Positive",
+    "category": "Service",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -731,9 +731,9 @@
   {
     "analysis_id": "AN00082",
     "review_id": "REV00082",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
@@ -749,26 +749,26 @@
   {
     "analysis_id": "AN00084",
     "review_id": "REV00084",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00085",
     "review_id": "REV00085",
     "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
+    "category": "Food Safety",
+    "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00086",
     "review_id": "REV00086",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -776,8 +776,8 @@
   {
     "analysis_id": "AN00087",
     "review_id": "REV00087",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "sentiment": "Neutral",
+    "category": "Pricing",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -786,8 +786,8 @@
     "analysis_id": "AN00088",
     "review_id": "REV00088",
     "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
@@ -803,17 +803,17 @@
   {
     "analysis_id": "AN00090",
     "review_id": "REV00090",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00091",
     "review_id": "REV00091",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "sentiment": "Neutral",
+    "category": "Pricing",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -821,9 +821,9 @@
   {
     "analysis_id": "AN00092",
     "review_id": "REV00092",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
@@ -831,9 +831,9 @@
     "analysis_id": "AN00093",
     "review_id": "REV00093",
     "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
@@ -857,15 +857,6 @@
   {
     "analysis_id": "AN00096",
     "review_id": "REV00096",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00097",
-    "review_id": "REV00097",
     "sentiment": "Negative",
     "category": "Refund Request",
     "risk_level": "High",
@@ -873,10 +864,19 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00098",
-    "review_id": "REV00098",
+    "analysis_id": "AN00097",
+    "review_id": "REV00097",
     "sentiment": "Neutral",
     "category": "Pricing",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00098",
+    "review_id": "REV00098",
+    "sentiment": "Positive",
+    "category": "Food Quality",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -885,50 +885,23 @@
     "analysis_id": "AN00099",
     "review_id": "REV00099",
     "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00100",
     "review_id": "REV00100",
     "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00101",
     "review_id": "REV00101",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00102",
-    "review_id": "REV00102",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00103",
-    "review_id": "REV00103",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00104",
-    "review_id": "REV00104",
     "sentiment": "Positive",
     "category": "Food Quality",
     "risk_level": "Low",
@@ -936,30 +909,57 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00102",
+    "review_id": "REV00102",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00103",
+    "review_id": "REV00103",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00104",
+    "review_id": "REV00104",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00105",
     "review_id": "REV00105",
     "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00106",
     "review_id": "REV00106",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00107",
     "review_id": "REV00107",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
@@ -974,6 +974,15 @@
   {
     "analysis_id": "AN00109",
     "review_id": "REV00109",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00110",
+    "review_id": "REV00110",
     "sentiment": "Negative",
     "category": "Refund Request",
     "risk_level": "High",
@@ -981,19 +990,10 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00110",
-    "review_id": "REV00110",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
     "analysis_id": "AN00111",
     "review_id": "REV00111",
     "sentiment": "Negative",
-    "category": "Hygiene",
+    "category": "Food Safety",
     "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
@@ -1001,8 +1001,8 @@
   {
     "analysis_id": "AN00112",
     "review_id": "REV00112",
-    "sentiment": "Neutral",
-    "category": "Pricing",
+    "sentiment": "Positive",
+    "category": "Food Quality",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1028,24 +1028,6 @@
   {
     "analysis_id": "AN00115",
     "review_id": "REV00115",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00116",
-    "review_id": "REV00116",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00117",
-    "review_id": "REV00117",
     "sentiment": "Neutral",
     "category": "Pricing",
     "risk_level": "Low",
@@ -1053,62 +1035,17 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00118",
-    "review_id": "REV00118",
+    "analysis_id": "AN00116",
+    "review_id": "REV00116",
     "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00119",
-    "review_id": "REV00119",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00120",
-    "review_id": "REV00120",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00121",
-    "review_id": "REV00121",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00122",
-    "review_id": "REV00122",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00123",
-    "review_id": "REV00123",
-    "sentiment": "Positive",
-    "category": "Service",
-    "risk_level": "Low",
+    "category": "Delivery",
+    "risk_level": "Medium",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00124",
-    "review_id": "REV00124",
+    "analysis_id": "AN00117",
+    "review_id": "REV00117",
     "sentiment": "Neutral",
     "category": "Waiting Time",
     "risk_level": "Low",
@@ -1116,206 +1053,80 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00118",
+    "review_id": "REV00118",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00119",
+    "review_id": "REV00119",
+    "sentiment": "Negative",
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00120",
+    "review_id": "REV00120",
+    "sentiment": "Negative",
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00121",
+    "review_id": "REV00121",
+    "sentiment": "Negative",
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00122",
+    "review_id": "REV00122",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00123",
+    "review_id": "REV00123",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00124",
+    "review_id": "REV00124",
+    "sentiment": "Negative",
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00125",
     "review_id": "REV00125",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00126",
     "review_id": "REV00126",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00127",
-    "review_id": "REV00127",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00128",
-    "review_id": "REV00128",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00129",
-    "review_id": "REV00129",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00130",
-    "review_id": "REV00130",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00131",
-    "review_id": "REV00131",
-    "sentiment": "Positive",
-    "category": "Service",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00132",
-    "review_id": "REV00132",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00133",
-    "review_id": "REV00133",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00134",
-    "review_id": "REV00134",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00135",
-    "review_id": "REV00135",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00136",
-    "review_id": "REV00136",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00137",
-    "review_id": "REV00137",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00138",
-    "review_id": "REV00138",
-    "sentiment": "Positive",
-    "category": "Service",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00139",
-    "review_id": "REV00139",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00140",
-    "review_id": "REV00140",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00141",
-    "review_id": "REV00141",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00142",
-    "review_id": "REV00142",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00143",
-    "review_id": "REV00143",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00144",
-    "review_id": "REV00144",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00145",
-    "review_id": "REV00145",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00146",
-    "review_id": "REV00146",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00147",
-    "review_id": "REV00147",
     "sentiment": "Neutral",
     "category": "Pricing",
     "risk_level": "Low",
@@ -1323,8 +1134,62 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00148",
-    "review_id": "REV00148",
+    "analysis_id": "AN00127",
+    "review_id": "REV00127",
+    "sentiment": "Negative",
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00128",
+    "review_id": "REV00128",
+    "sentiment": "Negative",
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00129",
+    "review_id": "REV00129",
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00130",
+    "review_id": "REV00130",
+    "sentiment": "Neutral",
+    "category": "Pricing",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00131",
+    "review_id": "REV00131",
+    "sentiment": "Negative",
+    "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00132",
+    "review_id": "REV00132",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00133",
+    "review_id": "REV00133",
     "sentiment": "Negative",
     "category": "Refund Request",
     "risk_level": "High",
@@ -1332,8 +1197,44 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00149",
-    "review_id": "REV00149",
+    "analysis_id": "AN00134",
+    "review_id": "REV00134",
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00135",
+    "review_id": "REV00135",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00136",
+    "review_id": "REV00136",
+    "sentiment": "Neutral",
+    "category": "Pricing",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00137",
+    "review_id": "REV00137",
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00138",
+    "review_id": "REV00138",
     "sentiment": "Negative",
     "category": "Staff Behaviour",
     "risk_level": "High",
@@ -1341,17 +1242,107 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00150",
-    "review_id": "REV00150",
-    "sentiment": "Positive",
+    "analysis_id": "AN00139",
+    "review_id": "REV00139",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00140",
+    "review_id": "REV00140",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00141",
+    "review_id": "REV00141",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00142",
+    "review_id": "REV00142",
+    "sentiment": "Negative",
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00143",
+    "review_id": "REV00143",
+    "sentiment": "Negative",
     "category": "Food Quality",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00144",
+    "review_id": "REV00144",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00145",
+    "review_id": "REV00145",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00151",
-    "review_id": "REV00151",
+    "analysis_id": "AN00146",
+    "review_id": "REV00146",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00147",
+    "review_id": "REV00147",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00148",
+    "review_id": "REV00148",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00149",
+    "review_id": "REV00149",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00150",
+    "review_id": "REV00150",
     "sentiment": "Positive",
     "category": "Service",
     "risk_level": "Low",
@@ -1359,10 +1350,19 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00151",
+    "review_id": "REV00151",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00152",
     "review_id": "REV00152",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1371,7 +1371,7 @@
     "analysis_id": "AN00153",
     "review_id": "REV00153",
     "sentiment": "Negative",
-    "category": "Staff Behaviour",
+    "category": "Refund Request",
     "risk_level": "High",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
@@ -1379,15 +1379,33 @@
   {
     "analysis_id": "AN00154",
     "review_id": "REV00154",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
-    "requires_escalation": false,
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00155",
     "review_id": "REV00155",
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00156",
+    "review_id": "REV00156",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00157",
+    "review_id": "REV00157",
     "sentiment": "Negative",
     "category": "Staff Behaviour",
     "risk_level": "High",
@@ -1395,28 +1413,10 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00156",
-    "review_id": "REV00156",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00157",
-    "review_id": "REV00157",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
     "analysis_id": "AN00158",
     "review_id": "REV00158",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1425,41 +1425,23 @@
     "analysis_id": "AN00159",
     "review_id": "REV00159",
     "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00160",
     "review_id": "REV00160",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
+    "sentiment": "Neutral",
+    "category": "Pricing",
+    "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00161",
     "review_id": "REV00161",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00162",
-    "review_id": "REV00162",
-    "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00163",
-    "review_id": "REV00163",
     "sentiment": "Neutral",
     "category": "Waiting Time",
     "risk_level": "Low",
@@ -1467,8 +1449,8 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00164",
-    "review_id": "REV00164",
+    "analysis_id": "AN00162",
+    "review_id": "REV00162",
     "sentiment": "Positive",
     "category": "Service",
     "risk_level": "Low",
@@ -1476,10 +1458,28 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00163",
+    "review_id": "REV00163",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00164",
+    "review_id": "REV00164",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00165",
     "review_id": "REV00165",
     "sentiment": "Positive",
-    "category": "Service",
+    "category": "Food Quality",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1488,7 +1488,7 @@
     "analysis_id": "AN00166",
     "review_id": "REV00166",
     "sentiment": "Negative",
-    "category": "Food Safety",
+    "category": "Hygiene",
     "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
@@ -1496,42 +1496,6 @@
   {
     "analysis_id": "AN00167",
     "review_id": "REV00167",
-    "sentiment": "Positive",
-    "category": "Service",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00168",
-    "review_id": "REV00168",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00169",
-    "review_id": "REV00169",
-    "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00170",
-    "review_id": "REV00170",
-    "sentiment": "Negative",
-    "category": "Delivery",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00171",
-    "review_id": "REV00171",
     "sentiment": "Negative",
     "category": "Hygiene",
     "risk_level": "Critical",
@@ -1539,19 +1503,55 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00168",
+    "review_id": "REV00168",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00169",
+    "review_id": "REV00169",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00170",
+    "review_id": "REV00170",
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00171",
+    "review_id": "REV00171",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00172",
     "review_id": "REV00172",
     "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00173",
     "review_id": "REV00173",
-    "sentiment": "Neutral",
-    "category": "Pricing",
+    "sentiment": "Positive",
+    "category": "Food Quality",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1559,10 +1559,10 @@
   {
     "analysis_id": "AN00174",
     "review_id": "REV00174",
-    "sentiment": "Neutral",
-    "category": "Pricing",
-    "risk_level": "Low",
-    "requires_escalation": false,
+    "sentiment": "Negative",
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
@@ -1578,7 +1578,7 @@
     "analysis_id": "AN00176",
     "review_id": "REV00176",
     "sentiment": "Positive",
-    "category": "Food Quality",
+    "category": "Service",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1586,9 +1586,9 @@
   {
     "analysis_id": "AN00177",
     "review_id": "REV00177",
-    "sentiment": "Negative",
+    "sentiment": "Positive",
     "category": "Food Quality",
-    "risk_level": "Medium",
+    "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
@@ -1596,7 +1596,7 @@
     "analysis_id": "AN00178",
     "review_id": "REV00178",
     "sentiment": "Neutral",
-    "category": "Pricing",
+    "category": "Waiting Time",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1604,33 +1604,6 @@
   {
     "analysis_id": "AN00179",
     "review_id": "REV00179",
-    "sentiment": "Positive",
-    "category": "Service",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00180",
-    "review_id": "REV00180",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00181",
-    "review_id": "REV00181",
-    "sentiment": "Negative",
-    "category": "Staff Behaviour",
-    "risk_level": "High",
-    "requires_escalation": true,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00182",
-    "review_id": "REV00182",
     "sentiment": "Neutral",
     "category": "Pricing",
     "risk_level": "Low",
@@ -1638,8 +1611,26 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00183",
-    "review_id": "REV00183",
+    "analysis_id": "AN00180",
+    "review_id": "REV00180",
+    "sentiment": "Negative",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00181",
+    "review_id": "REV00181",
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00182",
+    "review_id": "REV00182",
     "sentiment": "Negative",
     "category": "Refund Request",
     "risk_level": "High",
@@ -1647,19 +1638,28 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00183",
+    "review_id": "REV00183",
+    "sentiment": "Neutral",
+    "category": "Waiting Time",
+    "risk_level": "Low",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00184",
     "review_id": "REV00184",
-    "sentiment": "Negative",
-    "category": "Food Safety",
-    "risk_level": "Critical",
-    "requires_escalation": true,
+    "sentiment": "Positive",
+    "category": "Food Quality",
+    "risk_level": "Low",
+    "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00185",
     "review_id": "REV00185",
     "sentiment": "Negative",
-    "category": "Food Safety",
+    "category": "Hygiene",
     "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
@@ -1676,26 +1676,26 @@
   {
     "analysis_id": "AN00187",
     "review_id": "REV00187",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
+    "sentiment": "Positive",
+    "category": "Service",
+    "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00188",
     "review_id": "REV00188",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
+    "sentiment": "Negative",
+    "category": "Hygiene",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00189",
     "review_id": "REV00189",
     "sentiment": "Negative",
-    "category": "Food Safety",
+    "category": "Hygiene",
     "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
@@ -1703,26 +1703,26 @@
   {
     "analysis_id": "AN00190",
     "review_id": "REV00190",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00191",
     "review_id": "REV00191",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00192",
     "review_id": "REV00192",
-    "sentiment": "Positive",
-    "category": "Food Quality",
+    "sentiment": "Neutral",
+    "category": "Pricing",
     "risk_level": "Low",
     "requires_escalation": false,
     "analysis_method": "synthetic_label"
@@ -1731,32 +1731,23 @@
     "analysis_id": "AN00193",
     "review_id": "REV00193",
     "sentiment": "Negative",
-    "category": "Refund Request",
-    "risk_level": "High",
+    "category": "Hygiene",
+    "risk_level": "Critical",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00194",
     "review_id": "REV00194",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
+    "sentiment": "Negative",
+    "category": "Food Safety",
+    "risk_level": "Critical",
+    "requires_escalation": true,
     "analysis_method": "synthetic_label"
   },
   {
     "analysis_id": "AN00195",
     "review_id": "REV00195",
-    "sentiment": "Negative",
-    "category": "Food Quality",
-    "risk_level": "Medium",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00196",
-    "review_id": "REV00196",
     "sentiment": "Positive",
     "category": "Service",
     "risk_level": "Low",
@@ -1764,8 +1755,35 @@
     "analysis_method": "synthetic_label"
   },
   {
+    "analysis_id": "AN00196",
+    "review_id": "REV00196",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
     "analysis_id": "AN00197",
     "review_id": "REV00197",
+    "sentiment": "Negative",
+    "category": "Refund Request",
+    "risk_level": "High",
+    "requires_escalation": true,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00198",
+    "review_id": "REV00198",
+    "sentiment": "Negative",
+    "category": "Delivery",
+    "risk_level": "Medium",
+    "requires_escalation": false,
+    "analysis_method": "synthetic_label"
+  },
+  {
+    "analysis_id": "AN00199",
+    "review_id": "REV00199",
     "sentiment": "Negative",
     "category": "Hygiene",
     "risk_level": "Critical",
@@ -1773,29 +1791,11 @@
     "analysis_method": "synthetic_label"
   },
   {
-    "analysis_id": "AN00198",
-    "review_id": "REV00198",
-    "sentiment": "Positive",
-    "category": "Food Quality",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
-    "analysis_id": "AN00199",
-    "review_id": "REV00199",
-    "sentiment": "Neutral",
-    "category": "Waiting Time",
-    "risk_level": "Low",
-    "requires_escalation": false,
-    "analysis_method": "synthetic_label"
-  },
-  {
     "analysis_id": "AN00200",
     "review_id": "REV00200",
     "sentiment": "Negative",
-    "category": "Hygiene",
-    "risk_level": "Critical",
+    "category": "Staff Behaviour",
+    "risk_level": "High",
     "requires_escalation": true,
     "analysis_method": "synthetic_label"
   }
