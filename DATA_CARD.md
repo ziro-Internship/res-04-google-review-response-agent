@@ -1,6 +1,4 @@
-# Data card (Day 4)
-
-# DATA CARD
+# DATA CARD-4
 ## RES-04 · Google Review Response Agent
 
 ### 1. Dataset Overview
