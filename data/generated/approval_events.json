@@ -1,0 +1,498 @@
+[
+  {
+    "approval_event_id": "APR00001",
+    "review_id": "REV00002",
+    "draft_id": "DR00002",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00002",
+    "review_id": "REV00004",
+    "draft_id": "DR00004",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00003",
+    "review_id": "REV00006",
+    "draft_id": "DR00006",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00004",
+    "review_id": "REV00011",
+    "draft_id": "DR00011",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00005",
+    "review_id": "REV00012",
+    "draft_id": "DR00012",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00006",
+    "review_id": "REV00016",
+    "draft_id": "DR00016",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00007",
+    "review_id": "REV00019",
+    "draft_id": "DR00019",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00008",
+    "review_id": "REV00021",
+    "draft_id": "DR00021",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00009",
+    "review_id": "REV00034",
+    "draft_id": "DR00034",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00010",
+    "review_id": "REV00035",
+    "draft_id": "DR00035",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00011",
+    "review_id": "REV00043",
+    "draft_id": "DR00043",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00012",
+    "review_id": "REV00047",
+    "draft_id": "DR00047",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00013",
+    "review_id": "REV00053",
+    "draft_id": "DR00053",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00014",
+    "review_id": "REV00055",
+    "draft_id": "DR00055",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00015",
+    "review_id": "REV00057",
+    "draft_id": "DR00057",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00016",
+    "review_id": "REV00058",
+    "draft_id": "DR00058",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00017",
+    "review_id": "REV00062",
+    "draft_id": "DR00062",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00018",
+    "review_id": "REV00064",
+    "draft_id": "DR00064",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00019",
+    "review_id": "REV00067",
+    "draft_id": "DR00067",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00020",
+    "review_id": "REV00070",
+    "draft_id": "DR00070",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00021",
+    "review_id": "REV00071",
+    "draft_id": "DR00071",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00022",
+    "review_id": "REV00074",
+    "draft_id": "DR00074",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00023",
+    "review_id": "REV00075",
+    "draft_id": "DR00075",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00024",
+    "review_id": "REV00079",
+    "draft_id": "DR00079",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00025",
+    "review_id": "REV00080",
+    "draft_id": "DR00080",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00026",
+    "review_id": "REV00081",
+    "draft_id": "DR00081",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00027",
+    "review_id": "REV00082",
+    "draft_id": "DR00082",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00028",
+    "review_id": "REV00084",
+    "draft_id": "DR00084",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00029",
+    "review_id": "REV00086",
+    "draft_id": "DR00086",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00030",
+    "review_id": "REV00087",
+    "draft_id": "DR00087",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00031",
+    "review_id": "REV00096",
+    "draft_id": "DR00096",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00032",
+    "review_id": "REV00098",
+    "draft_id": "DR00098",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00033",
+    "review_id": "REV00102",
+    "draft_id": "DR00102",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00034",
+    "review_id": "REV00107",
+    "draft_id": "DR00107",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00035",
+    "review_id": "REV00110",
+    "draft_id": "DR00110",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00036",
+    "review_id": "REV00112",
+    "draft_id": "DR00112",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00037",
+    "review_id": "REV00113",
+    "draft_id": "DR00113",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00038",
+    "review_id": "REV00115",
+    "draft_id": "DR00115",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00039",
+    "review_id": "REV00118",
+    "draft_id": "DR00118",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00040",
+    "review_id": "REV00119",
+    "draft_id": "DR00119",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00041",
+    "review_id": "REV00120",
+    "draft_id": "DR00120",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00042",
+    "review_id": "REV00121",
+    "draft_id": "DR00121",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00043",
+    "review_id": "REV00122",
+    "draft_id": "DR00122",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00044",
+    "review_id": "REV00127",
+    "draft_id": "DR00127",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00045",
+    "review_id": "REV00132",
+    "draft_id": "DR00132",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00046",
+    "review_id": "REV00140",
+    "draft_id": "DR00140",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00047",
+    "review_id": "REV00143",
+    "draft_id": "DR00143",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00048",
+    "review_id": "REV00144",
+    "draft_id": "DR00144",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00049",
+    "review_id": "REV00145",
+    "draft_id": "DR00145",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00050",
+    "review_id": "REV00149",
+    "draft_id": "DR00149",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00051",
+    "review_id": "REV00150",
+    "draft_id": "DR00150",
+    "decision": "Rejected",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00052",
+    "review_id": "REV00151",
+    "draft_id": "DR00151",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00053",
+    "review_id": "REV00152",
+    "draft_id": "DR00152",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00054",
+    "review_id": "REV00155",
+    "draft_id": "DR00155",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00055",
+    "review_id": "REV00156",
+    "draft_id": "DR00156",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00056",
+    "review_id": "REV00158",
+    "draft_id": "DR00158",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00057",
+    "review_id": "REV00166",
+    "draft_id": "DR00166",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00058",
+    "review_id": "REV00169",
+    "draft_id": "DR00169",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00059",
+    "review_id": "REV00179",
+    "draft_id": "DR00179",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00060",
+    "review_id": "REV00182",
+    "draft_id": "DR00182",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00061",
+    "review_id": "REV00188",
+    "draft_id": "DR00188",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  },
+  {
+    "approval_event_id": "APR00062",
+    "review_id": "REV00198",
+    "draft_id": "DR00198",
+    "decision": "Approved",
+    "actor": "synthetic_owner",
+    "is_simulated": true
+  }
+]

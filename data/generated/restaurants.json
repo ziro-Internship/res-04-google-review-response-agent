@@ -1,0 +1,42 @@
+[
+  {
+    "restaurant_id": "REST001",
+    "name": "Deccan Spice House",
+    "business_type": "Restaurant",
+    "city": "Hyderabad",
+    "area": "Madhapur",
+    "created_at": "2026-12-19"
+  },
+  {
+    "restaurant_id": "REST002",
+    "name": "Urban Bites Cafe",
+    "business_type": "Cafe",
+    "city": "Bengaluru",
+    "area": "Indiranagar",
+    "created_at": "2026-12-19"
+  },
+  {
+    "restaurant_id": "REST003",
+    "name": "The Chai Corner",
+    "business_type": "Cafe",
+    "city": "Hyderabad",
+    "area": "Kukatpally",
+    "created_at": "2026-12-19"
+  },
+  {
+    "restaurant_id": "REST004",
+    "name": "Biryani Junction",
+    "business_type": "Restaurant",
+    "city": "Chennai",
+    "area": "T. Nagar",
+    "created_at": "2026-12-19"
+  },
+  {
+    "restaurant_id": "REST005",
+    "name": "Flavours of India",
+    "business_type": "Restaurant",
+    "city": "Pune",
+    "area": "Viman Nagar",
+    "created_at": "2026-12-19"
+  }
+]

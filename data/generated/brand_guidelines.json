@@ -1,0 +1,67 @@
+[
+  {
+    "guideline_id": "BG001",
+    "restaurant_id": "REST001",
+    "tone": "Friendly, polite and professional",
+    "language": "English",
+    "rules": [
+      "Always thank the customer.",
+      "Acknowledge the specific feedback.",
+      "Never argue with customers.",
+      "Never disclose private information.",
+      "Never promise compensation without approval."
+    ]
+  },
+  {
+    "guideline_id": "BG002",
+    "restaurant_id": "REST002",
+    "tone": "Friendly, polite and professional",
+    "language": "English",
+    "rules": [
+      "Always thank the customer.",
+      "Acknowledge the specific feedback.",
+      "Never argue with customers.",
+      "Never disclose private information.",
+      "Never promise compensation without approval."
+    ]
+  },
+  {
+    "guideline_id": "BG003",
+    "restaurant_id": "REST003",
+    "tone": "Friendly, polite and professional",
+    "language": "English",
+    "rules": [
+      "Always thank the customer.",
+      "Acknowledge the specific feedback.",
+      "Never argue with customers.",
+      "Never disclose private information.",
+      "Never promise compensation without approval."
+    ]
+  },
+  {
+    "guideline_id": "BG004",
+    "restaurant_id": "REST004",
+    "tone": "Friendly, polite and professional",
+    "language": "English",
+    "rules": [
+      "Always thank the customer.",
+      "Acknowledge the specific feedback.",
+      "Never argue with customers.",
+      "Never disclose private information.",
+      "Never promise compensation without approval."
+    ]
+  },
+  {
+    "guideline_id": "BG005",
+    "restaurant_id": "REST005",
+    "tone": "Friendly, polite and professional",
+    "language": "English",
+    "rules": [
+      "Always thank the customer.",
+      "Acknowledge the specific feedback.",
+      "Never argue with customers.",
+      "Never disclose private information.",
+      "Never promise compensation without approval."
+    ]
+  }
+]

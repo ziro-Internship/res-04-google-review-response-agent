@@ -1,0 +1,42 @@
+[
+  {
+    "location_id": "LOC001",
+    "restaurant_id": "REST001",
+    "city": "Hyderabad",
+    "area": "Madhapur",
+    "country": "India",
+    "currency": "INR"
+  },
+  {
+    "location_id": "LOC002",
+    "restaurant_id": "REST002",
+    "city": "Bengaluru",
+    "area": "Indiranagar",
+    "country": "India",
+    "currency": "INR"
+  },
+  {
+    "location_id": "LOC003",
+    "restaurant_id": "REST003",
+    "city": "Hyderabad",
+    "area": "Kukatpally",
+    "country": "India",
+    "currency": "INR"
+  },
+  {
+    "location_id": "LOC004",
+    "restaurant_id": "REST004",
+    "city": "Chennai",
+    "area": "T. Nagar",
+    "country": "India",
+    "currency": "INR"
+  },
+  {
+    "location_id": "LOC005",
+    "restaurant_id": "REST005",
+    "city": "Pune",
+    "area": "Viman Nagar",
+    "country": "India",
+    "currency": "INR"
+  }
+]
