@@ -8,7 +8,12 @@ from pathlib import Path
 
 from langchain_core.tools import tool
 
-DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "sample.json"
+DATA_FILE = (
+    Path(__file__).resolve().parents[2]
+    / "data"
+    / "generated"
+    / "restaurants.json"
+)
 
 
 def _records() -> list[dict]:
