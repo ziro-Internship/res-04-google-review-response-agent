@@ -10,6 +10,7 @@ from app.tools.payments import PAYMENTS
 
 
 def run(graph, thread, text):
+    """Run the graph with a unique thread ID."""
     config = {"configurable": {"thread_id": thread}}
     return graph.invoke(
         {"messages": [HumanMessage(content=text)]},
@@ -252,4 +253,28 @@ def test_appointment_confirmation_requires_approval():
     assert any(
         action["name"] == "send_appointment_confirmation"
         for action in approval_request["sensitive_actions"]
+    )
+
+
+def test_send_message_interrupt_has_evaluator_contract():
+    """Verify the approval interrupt contains the expected evaluator fields."""
+    graph = build_graph(OfflineLLM())
+
+    out = run(
+        graph,
+        "t_send_message_contract",
+        "send Ravi: your payment is due",
+    )
+
+    assert "__interrupt__" in out
+
+    interrupt = out["__interrupt__"][0].value
+
+    assert interrupt["type"] == "human_approval_required"
+
+    assert any(
+        action["name"] == "send_message"
+        and action["args"]["to"] == "Ravi"
+        and action["args"]["text"] == "your payment is due"
+        for action in interrupt["sensitive_actions"]
     )
