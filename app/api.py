@@ -1,9 +1,10 @@
 
-"""HTTP API for ReviewAssist (Day 10)."""
+"""HTTP API for ReviewAssist (Day 11)."""
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from langchain_core.messages import HumanMessage
+from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from app.graph import build_graph
@@ -12,7 +13,7 @@ load_dotenv()
 
 app = FastAPI(title="Google Review Response Agent")
 
-# One graph instance preserves thread memory during application runtime.
+# One graph instance preserves conversation memory.
 graph = build_graph()
 
 
@@ -40,7 +41,6 @@ def chat(body: ChatIn):
         }
     }
 
-    # Pass restaurant context when provided.
     input_state = {
         "messages": [
             HumanMessage(content=body.message)
@@ -52,9 +52,24 @@ def chat(body: ChatIn):
 
     out = graph.invoke(input_state, config)
 
+    # Check whether LangGraph paused for approval.
+    interrupts = out.get("__interrupt__", [])
+
+    if interrupts:
+        request = interrupts[0].value
+
+        return {
+            "reply": request["message"],
+            "pending_action": (
+                request["sensitive_actions"][0]
+            ),
+            "approval_required": True,
+        }
+
     return {
         "reply": out["messages"][-1].content,
-        "pending_action": out.get("pending_action"),
+        "pending_action": None,
+        "approval_required": False,
     }
 
 
@@ -66,29 +81,22 @@ def approve(body: ApproveIn):
         }
     }
 
-    if not body.approve:
-        graph.update_state(
-            config,
-            {
-                "pending_action": None,
-                "approved": False,
-            },
-        )
-
-        return {
-            "reply": "Okay, I won't do that.",
-            "pending_action": None,
-        }
-
-    graph.update_state(
+    # Resume the interrupted graph with the human decision.
+    out = graph.invoke(
+        Command(
+            resume={
+                "approved": body.approve
+            }
+        ),
         config,
-        {"approved": True},
-        as_node="agent",
     )
 
-    out = graph.invoke(None, config)
-
     return {
-        "reply": out["messages"][-1].content,
-        "pending_action": out.get("pending_action"),
+        "reply": (
+            out["messages"][-1].content
+            if out.get("messages")
+            else "Action cancelled."
+        ),
+        "pending_action": None,
+        "approval_status": out.get("approval_status"),
     }

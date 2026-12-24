@@ -1,20 +1,19 @@
 
-"""The agent graph (Days 5, 9-10).
-
-    START -> agent -> (tool call?) -> approval -> tools -> agent -> ... -> END
-
-- agent: reads chat history and retrieves restaurant guidelines using RAG.
-- approval: risky tools stop until approved.
-- tools: executes requested tools.
-- MemorySaver: remembers conversations using thread_id.
-"""
+"""ReviewAssist agent graph with Day 11 human approval guardrails."""
 
 from pathlib import Path
 
-from langchain_core.messages import AIMessage, SystemMessage
+from dotenv import load_dotenv
+from langchain_core.messages import (
+    AIMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
+from langgraph.types import interrupt, Command
 
 from app.llm import get_llm
 from app.state import AgentState
@@ -28,15 +27,14 @@ SYSTEM_PROMPT = (
 
 
 def build_graph(llm=None, checkpointer=None):
-    """Build and compile the ReviewAssist LangGraph workflow."""
+    """Build the ReviewAssist workflow with human approval."""
 
     model = (llm or get_llm()).bind_tools(TOOLS)
 
-    # Agent node: conversation + restaurant-specific RAG
+    # Agent: conversation + restaurant-specific RAG
     def agent(state: AgentState):
         messages = state.get("messages", [])
 
-        # Find the latest user message for document retrieval.
         query = next(
             (
                 message.content
@@ -46,7 +44,6 @@ def build_graph(llm=None, checkpointer=None):
             "",
         )
 
-        # Retrieve guidelines only for the selected restaurant.
         restaurant_id = state.get("restaurant_id", "")
 
         guidelines = (
@@ -55,7 +52,6 @@ def build_graph(llm=None, checkpointer=None):
             else ""
         )
 
-        # Add retrieved guidelines to the system prompt.
         context_prompt = SYSTEM_PROMPT
 
         if guidelines:
@@ -74,7 +70,7 @@ def build_graph(llm=None, checkpointer=None):
 
         return {"messages": [reply]}
 
-    # Decide whether the agent requested a tool.
+    # Check whether the agent requested tools.
     def after_agent(state: AgentState):
         last = state["messages"][-1]
 
@@ -84,33 +80,82 @@ def build_graph(llm=None, checkpointer=None):
             else END
         )
 
-    # Check whether a requested tool needs human approval.
+    # Pause execution when sensitive tools are requested.
     def approval(state: AgentState):
         calls = state["messages"][-1].tool_calls
 
         risky = [
-            call
-            for call in calls
+            call for call in calls
             if call["name"] in NEEDS_APPROVAL
         ]
 
-        if risky and not state.get("approved"):
-            return {"pending_action": risky[0]}
+        if not risky:
+            return {
+                "pending_action": None,
+                "approval_status": "not_required",
+            }
 
-        return {
-            "pending_action": None,
-            "approved": False,
-        }
+        # Show the complete batch so the human knows
+        # exactly what will execute after approval.
+        decision = interrupt({
+            "type": "human_approval_required",
+            "message": "The agent wants to execute sensitive actions.",
+            "actions": [
+                {
+                    "name": call["name"],
+                    "args": call["args"],
+                    "id": call["id"],
+                }
+                for call in calls
+            ],
+            "sensitive_actions": [
+                {
+                    "name": call["name"],
+                    "args": call["args"],
+                    "id": call["id"],
+                }
+                for call in risky
+            ],
+        })
 
-    # Route based on approval status.
-    def after_approval(state: AgentState):
-        return (
-            END
-            if state.get("pending_action")
-            else "tools"
+        approved = (
+            isinstance(decision, dict)
+            and decision.get("approved") is True
         )
 
-    # Build graph.
+        if approved:
+            return {
+                "pending_action": None,
+                "approved_action_ids": [
+                    call["id"] for call in risky
+                ],
+                "approval_status": "approved",
+            }
+
+        # Rejection: prevent every tool in this batch
+        # from being executed and return cancellation results.
+        rejected_messages = [
+            ToolMessage(
+                content="Action cancelled: human approval was rejected.",
+                tool_call_id=call["id"],
+            )
+            for call in calls
+        ]
+
+        return {
+            "messages": rejected_messages,
+            "pending_action": None,
+            "approved_action_ids": [],
+            "approval_status": "rejected",
+        }
+
+    # Route after the human decision.
+    def after_approval(state: AgentState):
+        if state.get("approval_status") == "rejected":
+            return "agent"
+
+        return "tools"
+
     graph = StateGraph(AgentState)
 
     graph.add_node("agent", agent)
@@ -128,7 +173,7 @@ def build_graph(llm=None, checkpointer=None):
     graph.add_conditional_edges(
         "approval",
         after_approval,
-        ["tools", END],
+        ["tools", "agent"],
     )
 
     graph.add_edge("tools", "agent")
@@ -140,9 +185,6 @@ def build_graph(llm=None, checkpointer=None):
 
 # Run the agent directly from the terminal.
 if __name__ == "__main__":
-    from dotenv import load_dotenv
-    from langchain_core.messages import HumanMessage
-
     load_dotenv()
 
     graph = build_graph()
@@ -163,27 +205,40 @@ if __name__ == "__main__":
             config,
         )
 
-        if out.get("pending_action"):
-            print(
-                f"\nNeeds your approval: {out['pending_action']}"
+        # Handle human approval interrupts.
+        while True:
+            snapshot = graph.get_state(config)
+
+            if not snapshot.tasks or not snapshot.tasks[0].interrupts:
+                break
+
+            request = snapshot.tasks[0].interrupts[0].value
+
+            print("\nHUMAN APPROVAL REQUIRED")
+            print(request["message"])
+
+            for action in request["actions"]:
+                print(f"\nAction: {action['name']}")
+                print(f"Arguments: {action['args']}")
+
+            choice = input(
+                "\nApprove the entire batch? (y/n): "
+            ).strip().lower()
+
+            approved = choice == "y"
+
+            out = graph.invoke(
+                Command(resume={"approved": approved}),
+                config,
             )
 
-            if input("Approve? (y/n): ").strip().lower() == "y":
-                graph.update_state(
-                    config,
-                    {"approved": True},
-                    as_node="agent",
-                )
+            if not approved:
+                print("\nAction rejected. No tools in this batch were executed.")
 
-                out = graph.invoke(None, config)
-
-            else:
-                graph.update_state(
-                    config,
-                    {"pending_action": None},
-                )
-
-                print("Okay, cancelled.")
-                continue
-
-        print("\nReviewAssist:", out["messages"][-1].content)
+        if out.get("approval_status") == "rejected":
+            print("\nReviewAssist: The requested actions were cancelled.")
+        else:
+            print(
+                "\nReviewAssist:",
+                out["messages"][-1].content,
+            )
