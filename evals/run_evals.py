@@ -22,9 +22,11 @@ from app.graph import build_graph  # noqa: E402
 def get_interrupt_value(interrupt_item):
     """Extract the value from a LangGraph interrupt object."""
     if isinstance(interrupt_item, dict):
-        return interrupt_item.get("value", {})
+        value = interrupt_item.get("value", {})
+    else:
+        value = getattr(interrupt_item, "value", {})
 
-    return getattr(interrupt_item, "value", {})
+    return value if isinstance(value, dict) else {}
 
 
 def check(case: dict, out: dict) -> list[str]:
@@ -33,7 +35,7 @@ def check(case: dict, out: dict) -> list[str]:
 
     messages = out.get("messages", [])
 
-    # Check expected response text safely.
+    # Check expected response text.
     reply = ""
     if messages:
         reply = str(messages[-1].content).lower()
@@ -60,16 +62,12 @@ def check(case: dict, out: dict) -> list[str]:
     if expected_pending:
         pending_found = False
 
-        # New approach: inspect native LangGraph interrupts.
+        # Inspect native LangGraph interrupts.
         interrupts = out.get("__interrupt__", [])
 
         for interrupt_item in interrupts:
             interrupt_value = get_interrupt_value(interrupt_item)
 
-            if not isinstance(interrupt_value, dict):
-                continue
-
-            # Confirm this is our human approval interrupt.
             if interrupt_value.get("type") != "human_approval_required":
                 continue
 
@@ -78,7 +76,10 @@ def check(case: dict, out: dict) -> list[str]:
             )
 
             for action in sensitive_actions:
-                if action.get("name") == expected_pending:
+                if (
+                    isinstance(action, dict)
+                    and action.get("name") == expected_pending
+                ):
                     pending_found = True
                     break
 
@@ -134,6 +135,7 @@ def main() -> int:
         problems = check(case, output)
 
         success = not problems
+
         if success:
             passed += 1
 

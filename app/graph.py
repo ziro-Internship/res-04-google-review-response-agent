@@ -68,7 +68,13 @@ def build_graph(llm=None, checkpointer=None):
             ]
         )
 
-        return {"messages": [reply]}
+        result = {"messages": [reply]}
+
+        # Preserve the human approval decision in the final graph state.
+        if state.get("approval_status"):
+            result["approval_status"] = state["approval_status"]
+
+        return result
 
     # Check whether the agent requested tools.
     def after_agent(state: AgentState):
@@ -85,7 +91,8 @@ def build_graph(llm=None, checkpointer=None):
         calls = state["messages"][-1].tool_calls
 
         risky = [
-            call for call in calls
+            call
+            for call in calls
             if call["name"] in NEEDS_APPROVAL
         ]
 
@@ -233,10 +240,16 @@ if __name__ == "__main__":
             )
 
             if not approved:
-                print("\nAction rejected. No tools in this batch were executed.")
+                print(
+                    "\nAction rejected. "
+                    "No tools in this batch were executed."
+                )
 
         if out.get("approval_status") == "rejected":
-            print("\nReviewAssist: The requested actions were cancelled.")
+            print(
+                "\nReviewAssist: "
+                "The requested actions were cancelled."
+            )
         else:
             print(
                 "\nReviewAssist:",
