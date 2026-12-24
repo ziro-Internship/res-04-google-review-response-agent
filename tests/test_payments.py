@@ -1,4 +1,11 @@
-from app.tools.payments import record_payment, check_payment_status, PAYMENTS
+
+import math
+
+from app.tools.payments import (
+    record_payment,
+    check_payment_status,
+    PAYMENTS,
+)
 
 
 def setup_function():
@@ -46,6 +53,72 @@ def test_invalid_payment_amount():
         "customer_name": "Sumanth",
         "appointment_id": "APT003",
         "amount": -100,
+    })
+
+    assert "Error" in result
+
+
+def test_zero_payment_rejected():
+    result = record_payment.invoke({
+        "customer_name": "Sumanth",
+        "appointment_id": "APT004",
+        "amount": 0,
+    })
+
+    assert "Error" in result
+
+
+def test_nan_payment_rejected():
+    result = record_payment.invoke({
+        "customer_name": "Sumanth",
+        "appointment_id": "APT005",
+        "amount": float("nan"),
+    })
+
+    assert "finite" in result
+
+
+def test_infinite_payment_rejected():
+    result = record_payment.invoke({
+        "customer_name": "Sumanth",
+        "appointment_id": "APT006",
+        "amount": float("inf"),
+    })
+
+    assert "finite" in result
+
+
+def test_duplicate_payment_rejected():
+    record_payment.invoke({
+        "customer_name": "Sumanth",
+        "appointment_id": "APT007",
+        "amount": 500,
+    })
+
+    result = record_payment.invoke({
+        "customer_name": "Sumanth",
+        "appointment_id": "APT007",
+        "amount": 500,
+    })
+
+    assert "already exists" in result
+
+
+def test_empty_customer_name_rejected():
+    result = record_payment.invoke({
+        "customer_name": "   ",
+        "appointment_id": "APT008",
+        "amount": 500,
+    })
+
+    assert "Error" in result
+
+
+def test_empty_appointment_id_rejected():
+    result = record_payment.invoke({
+        "customer_name": "Sumanth",
+        "appointment_id": "   ",
+        "amount": 500,
     })
 
     assert "Error" in result
