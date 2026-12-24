@@ -54,4 +54,9 @@ TOOLS = [
 ]
 
 # Tools requiring human approval before execution
-NEEDS_APPROVAL = {"send_message"}
+NEEDS_APPROVAL = {
+    "send_message",
+    "record_payment",
+    "send_appointment_confirmation",
+    "send_appointment_reminder",
+}

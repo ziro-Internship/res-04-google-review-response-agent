@@ -17,5 +17,8 @@ class AgentState(TypedDict, total=False):
     # Action waiting for human approval
     pending_action: dict[str, Any] | None
 
-    # Human approval status
-    approved: bool
+    # Exact tool call IDs approved by the human
+    approved_action_ids: list[str]
+
+    # Current approval result
+    approval_status: str

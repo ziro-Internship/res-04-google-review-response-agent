@@ -1,9 +1,12 @@
 
-from langchain_core.messages import HumanMessage
+"""Tests for the ReviewAssist agent graph and Day 11 approval guardrails."""
+
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command
 
 from app.graph import build_graph
 from app.llm import OfflineLLM
+from app.tools.payments import PAYMENTS
 
 
 def run(graph, thread, text):
@@ -12,6 +15,38 @@ def run(graph, thread, text):
         {"messages": [HumanMessage(content=text)]},
         config,
     )
+
+
+class FakeToolLLM:
+    """Fake LLM that requests a specific tool for graph testing."""
+
+    def __init__(self, tool_name, tool_args):
+        self.tool_name = tool_name
+        self.tool_args = tool_args
+
+    def bind_tools(self, tools):
+        return self
+
+    def invoke(self, messages):
+        last = messages[-1]
+
+        # Return a final response after tool execution.
+        if isinstance(last, ToolMessage):
+            return AIMessage(
+                content=f"Tool result: {last.content}"
+            )
+
+        # Request the configured tool.
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "name": self.tool_name,
+                    "args": self.tool_args,
+                    "id": "day11_test_call",
+                }
+            ],
+        )
 
 
 def test_lookup_runs_end_to_end():
@@ -36,7 +71,6 @@ def test_risky_tool_waits_for_approval():
         config,
     )
 
-    # Verify that execution paused for human approval.
     assert "__interrupt__" in out
 
     approval_request = out["__interrupt__"][0].value
@@ -44,7 +78,6 @@ def test_risky_tool_waits_for_approval():
     assert approval_request["type"] == "human_approval_required"
     assert approval_request["sensitive_actions"][0]["name"] == "send_message"
 
-    # Approve and resume the interrupted graph.
     out = graph.invoke(
         Command(resume={"approved": True}),
         config,
@@ -69,7 +102,6 @@ def test_risky_tool_rejection():
 
     assert "__interrupt__" in out
 
-    # Reject the requested action.
     out = graph.invoke(
         Command(resume={"approved": False}),
         config,
@@ -77,7 +109,6 @@ def test_risky_tool_rejection():
 
     assert out.get("approval_status") == "rejected"
 
-    # Confirm the message was not sent.
     assert not any(
         "(demo) message to Ravi" in str(message.content)
         for message in out["messages"]
@@ -90,3 +121,135 @@ def test_plain_question_gets_an_answer():
     out = run(graph, "t4", "hello")
 
     assert out["messages"][-1].content
+
+
+def test_payment_waits_for_human_approval():
+    appointment_id = "APT_DAY11_APPROVAL_TEST"
+    PAYMENTS.pop(appointment_id, None)
+
+    llm = FakeToolLLM(
+        "record_payment",
+        {
+            "customer_name": "Sumanth",
+            "appointment_id": appointment_id,
+            "amount": 500,
+        },
+    )
+
+    graph = build_graph(llm)
+    config = {
+        "configurable": {
+            "thread_id": "payment_approval_test"
+        }
+    }
+
+    out = graph.invoke(
+        {
+            "messages": [
+                HumanMessage(content="Record a payment of 500")
+            ]
+        },
+        config,
+    )
+
+    # Payment must not execute before approval.
+    assert "__interrupt__" in out
+    assert appointment_id not in PAYMENTS
+
+    approval_request = out["__interrupt__"][0].value
+
+    assert any(
+        action["name"] == "record_payment"
+        for action in approval_request["sensitive_actions"]
+    )
+
+    # Approve the payment.
+    out = graph.invoke(
+        Command(resume={"approved": True}),
+        config,
+    )
+
+    assert out.get("approval_status") == "approved"
+    assert appointment_id in PAYMENTS
+    assert PAYMENTS[appointment_id]["amount"] == 500
+
+
+def test_payment_does_not_execute_after_rejection():
+    appointment_id = "APT_DAY11_REJECT_TEST"
+    PAYMENTS.pop(appointment_id, None)
+
+    llm = FakeToolLLM(
+        "record_payment",
+        {
+            "customer_name": "Sumanth",
+            "appointment_id": appointment_id,
+            "amount": 750,
+        },
+    )
+
+    graph = build_graph(llm)
+    config = {
+        "configurable": {
+            "thread_id": "payment_rejection_test"
+        }
+    }
+
+    out = graph.invoke(
+        {
+            "messages": [
+                HumanMessage(content="Record a payment of 750")
+            ]
+        },
+        config,
+    )
+
+    assert "__interrupt__" in out
+    assert appointment_id not in PAYMENTS
+
+    # Reject the payment.
+    out = graph.invoke(
+        Command(resume={"approved": False}),
+        config,
+    )
+
+    assert out.get("approval_status") == "rejected"
+    assert appointment_id not in PAYMENTS
+
+
+def test_appointment_confirmation_requires_approval():
+    llm = FakeToolLLM(
+        "send_appointment_confirmation",
+        {
+            "customer_name": "Ravi",
+            "appointment_date": "2026-12-25",
+            "appointment_time": "10:00 AM",
+            "restaurant_name": "Deccan Spice House",
+        },
+    )
+
+    graph = build_graph(llm)
+    config = {
+        "configurable": {
+            "thread_id": "confirmation_approval_test"
+        }
+    }
+
+    out = graph.invoke(
+        {
+            "messages": [
+                HumanMessage(
+                    content="Send an appointment confirmation to Ravi"
+                )
+            ]
+        },
+        config,
+    )
+
+    assert "__interrupt__" in out
+
+    approval_request = out["__interrupt__"][0].value
+
+    assert any(
+        action["name"] == "send_appointment_confirmation"
+        for action in approval_request["sensitive_actions"]
+    )
