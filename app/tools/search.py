@@ -1,10 +1,12 @@
 
-"""Restaurant search tool."""
+"""Restaurant search tool for ReviewAssist."""
 
 import json
+import re
 from pathlib import Path
 
 from langchain_core.tools import tool
+
 
 DATA_FILE = (
     Path(__file__).resolve().parents[2]
@@ -15,7 +17,8 @@ DATA_FILE = (
 
 
 def _records() -> list[dict]:
-    """Load restaurant records."""
+    """Load restaurant records from generated JSON data."""
+
     if not DATA_FILE.exists():
         return []
 
@@ -24,21 +27,60 @@ def _records() -> list[dict]:
 
 @tool
 def search_restaurants(query: str) -> str:
-    """Search restaurants by name, city, or area. Returns at most 5 matches."""
+    """
+    Search and list restaurants or cafes by name, city, or area.
 
-    query = query.strip().lower()
+    ALWAYS use this tool when a user asks to find, search, show,
+    or list restaurants or cafes.
+
+    Examples:
+    - Find restaurants in Hyderabad -> Hyderabad
+    - Show cafes in Bengaluru -> Bengaluru
+    - Restaurants near Madhapur -> Madhapur
+    - Find Deccan Spice House -> Deccan Spice House
+
+    Do not use lookup_record for restaurant searches.
+    Returns up to 5 matching restaurant records as JSON.
+    """
+
+    query = query.lower().strip()
 
     if not query:
         return "[]"
 
     records = _records()
 
-    results = [
-        restaurant
-        for restaurant in records
-        if query in restaurant.get("name", "").lower()
-        or query in restaurant.get("city", "").lower()
-        or query in restaurant.get("area", "").lower()
+    # Remove natural-language search instructions.
+    stopwords = {
+        "find", "show", "search", "get", "list",
+        "me", "the", "in", "at", "near", "for",
+        "restaurants", "restaurant", "cafes", "cafe",
+        "please", "want", "to", "looking", "of",
+        "best", "all"
+    }
+
+    words = re.findall(r"[a-z0-9]+", query)
+
+    keywords = [
+        word for word in words
+        if word not in stopwords
     ]
+
+    if not keywords:
+        return "[]"
+
+    results = []
+
+    for restaurant in records:
+
+        searchable_text = " ".join([
+            restaurant.get("name", ""),
+            restaurant.get("city", ""),
+            restaurant.get("area", "")
+        ]).lower()
+
+        # Match all meaningful search keywords.
+        if all(word in searchable_text for word in keywords):
+            results.append(restaurant)
 
     return json.dumps(results[:5], ensure_ascii=False)
