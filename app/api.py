@@ -1,9 +1,12 @@
 
 """HTTP API for ReviewAssist (Day 11)."""
 
+
+"""HTTP API for ReviewAssist."""
+
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
@@ -13,9 +16,12 @@ load_dotenv()
 
 app = FastAPI(title="Google Review Response Agent")
 
-# One graph instance preserves conversation memory.
 graph = build_graph()
 
+
+# --------------------------------------------------
+# REQUEST MODELS
+# --------------------------------------------------
 
 class ChatIn(BaseModel):
     thread_id: str = Field(min_length=1, max_length=100)
@@ -28,13 +34,22 @@ class ApproveIn(BaseModel):
     approve: bool
 
 
+# --------------------------------------------------
+# HEALTH CHECK
+# --------------------------------------------------
+
 @app.get("/health")
 def health():
     return {"ok": True}
 
 
+# --------------------------------------------------
+# CHAT ENDPOINT
+# --------------------------------------------------
+
 @app.post("/chat")
 def chat(body: ChatIn):
+
     config = {
         "configurable": {
             "thread_id": body.thread_id
@@ -52,17 +67,15 @@ def chat(body: ChatIn):
 
     out = graph.invoke(input_state, config)
 
-    # Check whether LangGraph paused for approval.
     interrupts = out.get("__interrupt__", [])
 
     if interrupts:
+
         request = interrupts[0].value
 
         return {
             "reply": request["message"],
-            "pending_action": (
-                request["sensitive_actions"][0]
-            ),
+            "pending_action": request["sensitive_actions"][0],
             "approval_required": True,
         }
 
@@ -73,15 +86,19 @@ def chat(body: ChatIn):
     }
 
 
+# --------------------------------------------------
+# HUMAN APPROVAL ENDPOINT
+# --------------------------------------------------
+
 @app.post("/approve")
 def approve(body: ApproveIn):
+
     config = {
         "configurable": {
             "thread_id": body.thread_id
         }
     }
 
-    # Resume the interrupted graph with the human decision.
     out = graph.invoke(
         Command(
             resume={
@@ -91,12 +108,29 @@ def approve(body: ApproveIn):
         config,
     )
 
-    return {
-        "reply": (
-            out["messages"][-1].content
-            if out.get("messages")
-            else "Action cancelled."
+    messages = out.get("messages", [])
+
+    # Find the actual tool execution result.
+    tool_result = next(
+        (
+            message
+            for message in reversed(messages)
+            if isinstance(message, ToolMessage)
         ),
+        None,
+    )
+
+    if tool_result:
+        reply = tool_result.content
+
+    elif messages:
+        reply = messages[-1].content
+
+    else:
+        reply = "Action cancelled."
+
+    return {
+        "reply": reply,
         "pending_action": None,
         "approval_status": out.get("approval_status"),
     }

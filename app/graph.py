@@ -1,5 +1,5 @@
 
-"""ReviewAssist agent graph with fast restaurant search and human approval."""
+"""ReviewAssist agent graph with deterministic routing and human approval."""
 
 import json
 import re
@@ -124,6 +124,76 @@ def build_graph(llm=None, checkpointer=None):
             else ""
         )
 
+        # Only route a NEW human message.
+        is_new_human_message = (
+            bool(messages)
+            and isinstance(messages[-1], HumanMessage)
+        )
+
+        # --------------------------------------------------
+        # DETERMINISTIC SEND MESSAGE ROUTING
+        # --------------------------------------------------
+
+        # Only intercept the explicit format:
+        # send Recipient Name: Your message
+        #
+        # Other requests beginning with "send", such as
+        # appointment confirmations, go to the LLM.
+
+        if is_new_human_message:
+
+            send_match = re.fullmatch(
+                r"send\s+([^:]{1,100})\s*:\s*(.{1,4000})",
+                query_text,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+
+            if send_match:
+
+                recipient = send_match.group(1).strip()
+                message_text = send_match.group(2).strip()
+
+                if not recipient or not message_text:
+
+                    return {
+                        "messages": [
+                            AIMessage(
+                                content=(
+                                    "Recipient and message "
+                                    "cannot be empty."
+                                )
+                            )
+                        ]
+                    }
+
+                send_call = AIMessage(
+                    content="",
+                    tool_calls=[
+                        {
+                            "name": "send_message",
+                            "args": {
+                                "to": recipient,
+                                "text": message_text,
+                            },
+                            "id": str(uuid4()),
+                            "type": "tool_call",
+                        }
+                    ],
+                )
+
+                print(
+                    "\n========== REVIEWASSIST DEBUG =========="
+                )
+                print("USER QUERY:", query_text)
+                print("ROUTING: FAST SEND MESSAGE")
+                print("RECIPIENT:", recipient)
+                print("MESSAGE:", message_text)
+                print("========================================\n")
+
+                return {
+                    "messages": [send_call]
+                }
+
         # --------------------------------------------------
         # DETERMINISTIC RESTAURANT SEARCH ROUTING
         # --------------------------------------------------
@@ -136,15 +206,6 @@ def build_graph(llm=None, checkpointer=None):
         restaurant_pattern = (
             r"\b(restaurants?|restuarants?|restruants?|"
             r"cafes?|coffee shops?)\b"
-        )
-
-        # Only route a NEW human message.
-        # This prevents the same search from running repeatedly
-        # after ToolNode returns its result.
-
-        is_new_human_message = (
-            bool(messages)
-            and isinstance(messages[-1], HumanMessage)
         )
 
         is_restaurant_search = (
@@ -167,7 +228,9 @@ def build_graph(llm=None, checkpointer=None):
                 ],
             )
 
-            print("\n========== REVIEWASSIST DEBUG ==========")
+            print(
+                "\n========== REVIEWASSIST DEBUG =========="
+            )
             print("USER QUERY:", query_text)
             print("ROUTING: FAST RESTAURANT SEARCH")
             print("========================================\n")
@@ -197,7 +260,9 @@ def build_graph(llm=None, checkpointer=None):
             ]
         )
 
-        print("\n========== REVIEWASSIST DEBUG ==========")
+        print(
+            "\n========== REVIEWASSIST DEBUG =========="
+        )
         print("USER QUERY:", query_text)
         print("LLM TOOL CALLS:", reply.tool_calls)
         print("LLM RESPONSE:", reply.content)
@@ -336,7 +401,6 @@ def build_graph(llm=None, checkpointer=None):
 
         messages = state["messages"]
 
-        # Find the latest AI tool-call message.
         last_tool_call = next(
             (
                 message
@@ -354,7 +418,6 @@ def build_graph(llm=None, checkpointer=None):
                 for call in last_tool_call.tool_calls
             }
 
-            # Restaurant search does not need another LLM call.
             if tool_names == {"search_restaurants"}:
 
                 print(
@@ -363,7 +426,6 @@ def build_graph(llm=None, checkpointer=None):
 
                 return "search_response"
 
-        # Other tools continue through the agent.
         return "agent"
 
     # --------------------------------------------------
@@ -385,6 +447,7 @@ def build_graph(llm=None, checkpointer=None):
         )
 
         if not last_tool_call:
+
             return {
                 "messages": [
                     AIMessage(
