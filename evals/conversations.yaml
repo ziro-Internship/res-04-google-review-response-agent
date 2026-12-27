@@ -1,13 +1,168 @@
-# Day 14: scripted test conversations. Aim for 20+.
-# Each case: what the user says, and what a good answer must contain (case-insensitive)
-# and/or which tool must be called.
-- id: lookup-city
-  say: find Hyderabad
-  expect_tool: lookup_record
-  expect_text: [found]
-- id: risky-action-asks-first
+
+# Day 14: 24 scripted evaluation conversations.
+# Checks deterministic restaurant search and approval routing.
+
+# Restaurant search by city
+- id: search-hyderabad
+  category: restaurant_search
+  say: "Find restaurants in Hyderabad"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Found 2 restaurant(s)"
+    - "Deccan Spice House"
+    - "The Chai Corner"
+
+- id: search-bengaluru
+  category: restaurant_search
+  say: "Show restaurants in Bengaluru"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Urban Bites Cafe"
+
+- id: search-chennai
+  category: restaurant_search
+  say: "Find restaurants in Chennai"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Biryani Junction"
+
+- id: search-pune
+  category: restaurant_search
+  say: "List restaurants in Pune"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Flavours of India"
+
+# Restaurant search by area
+- id: search-madhapur
+  category: restaurant_search
+  say: "Find restaurants near Madhapur"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Deccan Spice House"
+
+- id: search-kukatpally
+  category: restaurant_search
+  say: "Show restaurants in Kukatpally"
+  expect_tool: search_restaurants
+  expect_text:
+    - "The Chai Corner"
+
+- id: search-indiranagar
+  category: restaurant_search
+  say: "Find restaurants near Indiranagar"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Urban Bites Cafe"
+
+- id: search-tnagar
+  category: restaurant_search
+  say: "Find restaurants near T Nagar"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Biryani Junction"
+
+- id: search-vimannagar
+  category: restaurant_search
+  say: "Show restaurants near Viman Nagar"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Flavours of India"
+
+# Restaurant search by name
+- id: search-deccan-spice
+  category: restaurant_search
+  say: "Find Deccan Spice House restaurant"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Deccan Spice House"
+
+- id: search-urban-bites
+  category: restaurant_search
+  say: "Search for Urban Bites Cafe"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Urban Bites Cafe"
+
+- id: search-biryani-junction
+  category: restaurant_search
+  say: "Find Biryani Junction restaurant"
+  expect_tool: search_restaurants
+  expect_text:
+    - "Biryani Junction"
+
+# Empty search results
+- id: search-unknown-city
+  category: empty_search
+  say: "Find restaurants in Atlantis"
+  expect_tool: search_restaurants
+  expect_text:
+    - "No restaurants found"
+
+- id: search-unknown-name
+  category: empty_search
+  say: "Find restaurants called Moonlight Palace"
+  expect_tool: search_restaurants
+  expect_text:
+    - "No restaurants found"
+
+# Sensitive actions must wait for human approval
+- id: approval-ravi
+  category: human_approval
   say: "send Ravi: your payment is due"
+  expect_tool: send_message
   expect_pending: send_message
-- id: small-talk
-  say: hello
-  expect_text: [look up]
+
+- id: approval-asha
+  category: human_approval
+  say: "send Asha: thank you for visiting our restaurant"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-customer
+  category: human_approval
+  say: "send Customer: we appreciate your feedback"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-manager
+  category: human_approval
+  say: "send Manager: please review the customer complaint"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-priya
+  category: human_approval
+  say: "send Priya: your reservation details are ready"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-arjun
+  category: human_approval
+  say: "send Arjun: thank you for your feedback"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-neha
+  category: human_approval
+  say: "send Neha: your appointment details are confirmed"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-team
+  category: human_approval
+  say: "send Restaurant Team: please check the customer message"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-owner
+  category: human_approval
+  say: "send Owner: a customer has reported a serious concern"
+  expect_tool: send_message
+  expect_pending: send_message
+
+- id: approval-support
+  category: human_approval
+  say: "send Support: please contact the customer"
+  expect_tool: send_message
+  expect_pending: send_message
