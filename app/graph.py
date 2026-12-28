@@ -1,5 +1,4 @@
-
-"""ReviewAssist agent graph with deterministic routing and human approval."""
+"""ReviewAssist agent graph with structured review analysis and approval."""
 
 import json
 import re
@@ -24,6 +23,7 @@ from app.llm import get_llm
 from app.state import AgentState
 from app.tools import NEEDS_APPROVAL, TOOLS
 from app.rag.retriever import retrieve_guidelines
+from app.structured_output import analyze_review
 
 
 # --------------------------------------------------
@@ -86,23 +86,50 @@ def format_search_results(content):
 
 
 # --------------------------------------------------
+# HELPER: IDENTIFY REVIEW-ANALYSIS REQUESTS
+# --------------------------------------------------
+
+def is_review_analysis_request(query: str) -> bool:
+    """Return True only for explicit customer-review analysis requests."""
+
+    normalized = query.lower()
+
+    mentions_review = bool(
+        re.search(r"\b(review|customer feedback)\b", normalized)
+    )
+
+    requests_analysis = bool(
+        re.search(
+            r"\b(analy[sz]e|analysis|classify|sentiment|"
+            r"risk|draft|respond|response|reply)\b",
+            normalized,
+        )
+    )
+
+    return mentions_review and requests_analysis
+
+
+# --------------------------------------------------
 # BUILD GRAPH
 # --------------------------------------------------
 
 def build_graph(llm=None, checkpointer=None):
     """Build the ReviewAssist workflow."""
 
-    model = (llm or get_llm()).bind_tools(TOOLS)
+    # Keep the original model available for structured output.
+    base_model = llm or get_llm()
+
+    # Tool binding is used by the normal agent.
+    model = base_model.bind_tools(TOOLS)
 
     # --------------------------------------------------
     # AGENT NODE
     # --------------------------------------------------
 
-    def agent(state: AgentState):
+    def agent(state: AgentState, config):
 
         messages = state.get("messages", [])
 
-        # Get the latest human query.
         query = next(
             (
                 message.content
@@ -117,6 +144,11 @@ def build_graph(llm=None, checkpointer=None):
 
         restaurant_id = state.get("restaurant_id", "")
 
+        is_new_human_message = (
+            bool(messages)
+            and isinstance(messages[-1], HumanMessage)
+        )
+
         # Retrieve restaurant-specific guidelines.
         guidelines = (
             retrieve_guidelines(restaurant_id, query_text)
@@ -124,21 +156,79 @@ def build_graph(llm=None, checkpointer=None):
             else ""
         )
 
-        # Only route a NEW human message.
-        is_new_human_message = (
-            bool(messages)
-            and isinstance(messages[-1], HumanMessage)
-        )
+        # Reset old analysis when a new user request arrives.
+        # This prevents a previous serious review from affecting
+        # the next ordinary search or conversation.
+        reset_fields = {}
+
+        if is_new_human_message:
+            reset_fields = {
+                "review_analysis": {},
+                "retrieved_guidelines": guidelines,
+                "approval_status": "not_required",
+            }
+
+        # --------------------------------------------------
+        # STRUCTURED REVIEW ANALYSIS
+        # --------------------------------------------------
+
+        if (
+            is_new_human_message
+            and is_review_analysis_request(query_text)
+        ):
+
+            analysis = analyze_review(
+                review_text=query_text,
+                model=base_model,
+                config=config,
+                guidelines=guidelines,
+            )
+
+            analysis_data = analysis.model_dump()
+
+            print(
+                "\n========== REVIEWASSIST REVIEW ANALYSIS =========="
+            )
+            print("RESTAURANT:", restaurant_id or "Not specified")
+            print("SENTIMENT:", analysis.sentiment)
+            print("RISK LEVEL:", analysis.risk_level)
+            print("REQUIRES APPROVAL:", analysis.requires_approval)
+            print("REASON:", analysis.reason)
+            print("===================================================\n")
+
+            response = (
+                "Review analysis completed.\n\n"
+                f"Sentiment: {analysis.sentiment}\n"
+                f"Risk level: {analysis.risk_level}\n"
+                f"Human approval required: "
+                f"{'Yes' if analysis.requires_approval else 'No'}\n\n"
+                f"Reason: {analysis.reason}\n\n"
+                "Draft response:\n"
+                f"{analysis.draft_response}"
+            )
+
+            if analysis.requires_approval:
+                response += (
+                    "\n\nThis draft is waiting for human approval. "
+                    "It has not been published."
+                )
+
+            return {
+                "messages": [
+                    AIMessage(content=response)
+                ],
+                "review_analysis": analysis_data,
+                "retrieved_guidelines": guidelines,
+                "approval_status": (
+                    "pending"
+                    if analysis.requires_approval
+                    else "not_required"
+                ),
+            }
 
         # --------------------------------------------------
         # DETERMINISTIC SEND MESSAGE ROUTING
         # --------------------------------------------------
-
-        # Only intercept the explicit format:
-        # send Recipient Name: Your message
-        #
-        # Other requests beginning with "send", such as
-        # appointment confirmations, go to the LLM.
 
         if is_new_human_message:
 
@@ -156,6 +246,7 @@ def build_graph(llm=None, checkpointer=None):
                 if not recipient or not message_text:
 
                     return {
+                        **reset_fields,
                         "messages": [
                             AIMessage(
                                 content=(
@@ -163,7 +254,7 @@ def build_graph(llm=None, checkpointer=None):
                                     "cannot be empty."
                                 )
                             )
-                        ]
+                        ],
                     }
 
                 send_call = AIMessage(
@@ -191,7 +282,8 @@ def build_graph(llm=None, checkpointer=None):
                 print("========================================\n")
 
                 return {
-                    "messages": [send_call]
+                    **reset_fields,
+                    "messages": [send_call],
                 }
 
         # --------------------------------------------------
@@ -236,7 +328,8 @@ def build_graph(llm=None, checkpointer=None):
             print("========================================\n")
 
             return {
-                "messages": [search_call]
+                **reset_fields,
+                "messages": [search_call],
             }
 
         # --------------------------------------------------
@@ -269,11 +362,9 @@ def build_graph(llm=None, checkpointer=None):
         print("========================================\n")
 
         result = {
-            "messages": [reply]
+            **reset_fields,
+            "messages": [reply],
         }
-
-        if state.get("approval_status"):
-            result["approval_status"] = state["approval_status"]
 
         return result
 
@@ -288,6 +379,14 @@ def build_graph(llm=None, checkpointer=None):
         if isinstance(last, AIMessage) and last.tool_calls:
             return "approval"
 
+        analysis = state.get("review_analysis") or {}
+
+        if (
+            isinstance(last, AIMessage)
+            and analysis.get("requires_approval") is True
+        ):
+            return "approval"
+
         return END
 
     # --------------------------------------------------
@@ -296,7 +395,96 @@ def build_graph(llm=None, checkpointer=None):
 
     def approval(state: AgentState):
 
-        calls = state["messages"][-1].tool_calls
+        last = state["messages"][-1]
+
+        calls = (
+            last.tool_calls
+            if isinstance(last, AIMessage)
+            else []
+        )
+
+        analysis = state.get("review_analysis") or {}
+
+        # --------------------------------------------------
+        # REVIEW DRAFT APPROVAL
+        # --------------------------------------------------
+
+        is_review_approval = (
+            not calls
+            and analysis.get("requires_approval") is True
+        )
+
+        if is_review_approval:
+
+            review_action = {
+                "name": "review_response_draft",
+                "args": {
+                    "risk_level": analysis.get("risk_level"),
+                    "reason": analysis.get("reason"),
+                    "draft_response": analysis.get("draft_response"),
+                },
+                "id": "review_response_draft",
+            }
+
+            decision = interrupt({
+
+                "type": "human_approval_required",
+
+                "message": (
+                    "A customer review contains a serious concern. "
+                    "Please review the proposed response before "
+                    "it can be used."
+                ),
+
+                "actions": [review_action],
+
+                "sensitive_actions": [review_action],
+            })
+
+            approved = (
+                isinstance(decision, dict)
+                and decision.get("approved") is True
+            )
+
+            if approved:
+
+                print("\nREVIEW DRAFT APPROVAL: APPROVED")
+
+                final_message = (
+                    "The review response draft has been approved "
+                    "by a human.\n\n"
+                    "Approved draft:\n"
+                    f"{analysis.get('draft_response', '')}\n\n"
+                    "This approval does not publish the response. "
+                    "No Google review response has been sent."
+                )
+
+                return {
+                    "messages": [
+                        AIMessage(content=final_message)
+                    ],
+                    "pending_action": None,
+                    "approval_status": "approved",
+                }
+
+            print("\nREVIEW DRAFT APPROVAL: REJECTED")
+
+            return {
+                "messages": [
+                    AIMessage(
+                        content=(
+                            "The review response draft was rejected "
+                            "by a human. It has not been published."
+                        )
+                    )
+                ],
+                "pending_action": None,
+                "approval_status": "rejected",
+            }
+
+        # --------------------------------------------------
+        # EXISTING TOOL APPROVAL WORKFLOW
+        # --------------------------------------------------
 
         risky = [
             call
@@ -304,7 +492,6 @@ def build_graph(llm=None, checkpointer=None):
             if call["name"] in NEEDS_APPROVAL
         ]
 
-        # Safe tools do not require approval.
         if not risky:
 
             return {
@@ -344,23 +531,19 @@ def build_graph(llm=None, checkpointer=None):
             and decision.get("approved") is True
         )
 
-        # Approved actions.
         if approved:
 
             print("\nAPPROVAL STATUS: APPROVED")
 
             return {
                 "pending_action": None,
-
                 "approved_action_ids": [
                     call["id"]
                     for call in risky
                 ],
-
                 "approval_status": "approved",
             }
 
-        # Rejected actions.
         print("\nAPPROVAL STATUS: REJECTED")
 
         rejected_messages = [
@@ -386,6 +569,20 @@ def build_graph(llm=None, checkpointer=None):
     # --------------------------------------------------
 
     def after_approval(state: AgentState):
+
+        last = state["messages"][-1]
+
+        analysis = state.get("review_analysis") or {}
+
+        # A review draft is not a tool call.
+        # Finish after its approval/rejection instead of
+        # sending it to ToolNode.
+        if (
+            analysis.get("requires_approval") is True
+            and isinstance(last, AIMessage)
+            and not last.tool_calls
+        ):
+            return END
 
         if state.get("approval_status") == "rejected":
             return "agent"
@@ -517,7 +714,7 @@ def build_graph(llm=None, checkpointer=None):
     graph.add_conditional_edges(
         "approval",
         after_approval,
-        ["tools", "agent"],
+        ["tools", "agent", END],
     )
 
     graph.add_conditional_edges(

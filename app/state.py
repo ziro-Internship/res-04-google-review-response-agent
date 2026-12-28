@@ -1,4 +1,3 @@
-
 """The agent's state: everything the graph remembers."""
 
 from typing import Annotated, Any, TypedDict
@@ -13,6 +12,12 @@ class AgentState(TypedDict, total=False):
 
     # Restaurant context for RAG
     restaurant_id: str
+
+    # Day 15: Structured review analysis
+    review_analysis: dict[str, Any]
+
+    # Day 15: Retrieved restaurant-specific brand guidelines
+    retrieved_guidelines: str
 
     # Action waiting for human approval
     pending_action: dict[str, Any] | None

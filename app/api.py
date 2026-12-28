@@ -1,18 +1,32 @@
 
-"""HTTP API for ReviewAssist (Day 11)."""
-
-
-"""HTTP API for ReviewAssist."""
+"""HTTP API for ReviewAssist with Langfuse observability."""
 
 from dotenv import load_dotenv
+
+# Load environment variables before initializing Langfuse.
+load_dotenv()
+
 from fastapi import FastAPI
 from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.types import Command
+from langfuse import get_client
+from langfuse.langchain import CallbackHandler
 from pydantic import BaseModel, Field
 
 from app.graph import build_graph
 
-load_dotenv()
+
+# --------------------------------------------------
+# LANGFUSE CONFIGURATION
+# --------------------------------------------------
+
+langfuse = get_client()
+langfuse_handler = CallbackHandler()
+
+
+# --------------------------------------------------
+# APPLICATION CONFIGURATION
+# --------------------------------------------------
 
 app = FastAPI(title="Google Review Response Agent")
 
@@ -53,6 +67,12 @@ def chat(body: ChatIn):
     config = {
         "configurable": {
             "thread_id": body.thread_id
+        },
+        "callbacks": [langfuse_handler],
+        "run_name": "ReviewAssist Chat",
+        "metadata": {
+            "thread_id": body.thread_id,
+            "restaurant_id": body.restaurant_id or "unknown"
         }
     }
 
@@ -95,6 +115,11 @@ def approve(body: ApproveIn):
 
     config = {
         "configurable": {
+            "thread_id": body.thread_id
+        },
+        "callbacks": [langfuse_handler],
+        "run_name": "ReviewAssist Human Approval",
+        "metadata": {
             "thread_id": body.thread_id
         }
     }
