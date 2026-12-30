@@ -1131,6 +1131,144 @@ header[data-testid="stHeader"] [data-testid="stToolbar"],
     line-height: 1.55;
 }
 
+.ra-auth-hide-nav .ra-top-nav-wrap,
+.ra-auth-hide-nav [data-testid="stSidebar"] {
+    display: none !important;
+}
+
+.ra-auth-page .block-container {
+    max-width: 1320px !important;
+    min-height: 100vh;
+    padding: 28px 28px 28px 28px !important;
+}
+
+.ra-auth-page [data-testid="stHorizontalBlock"] {
+    min-height: calc(100vh - 56px);
+    background: #ffffff;
+    border: 1px solid #dde6f1;
+    border-radius: 18px;
+    box-shadow: 0 20px 54px rgba(23, 43, 77, 0.12);
+    overflow: hidden;
+}
+
+.ra-auth-page [data-testid="stHorizontalBlock"] > div:first-child {
+    min-height: calc(100vh - 56px);
+    background:
+        linear-gradient(180deg, rgba(23, 43, 77, 0.04), rgba(23, 43, 77, 0.34)),
+        url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=88")
+        center / cover no-repeat;
+}
+
+.ra-auth-page [data-testid="stHorizontalBlock"] > div:last-child {
+    display: flex;
+    align-items: center;
+    padding: 36px 44px;
+}
+
+.ra-auth-form {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.ra-auth-kicker {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.ra-auth-form h1 {
+    max-width: 520px;
+    color: #172554;
+    font-size: clamp(38px, 4.1vw, 54px);
+    line-height: 1.02;
+    letter-spacing: -2.8px;
+    margin: 0 0 14px;
+}
+
+.ra-auth-form h1 span {
+    color: #2563eb;
+}
+
+.ra-auth-form-copy {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.72;
+    margin: 0 0 24px;
+}
+
+.ra-auth-page [data-testid="stTextInput"] input {
+    min-height: 50px;
+    background: #ffffff !important;
+    color: #172554 !important;
+    -webkit-text-fill-color: #172554 !important;
+    border: 1px solid #bfc8d4 !important;
+    border-radius: 9px !important;
+    box-shadow: none;
+}
+
+.ra-auth-page [data-testid="stTextInput"] input:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10) !important;
+}
+
+.ra-auth-page [data-testid="stTextInput"] label,
+.ra-auth-page [data-testid="stCheckbox"] label {
+    color: #263650 !important;
+    font-weight: 800;
+}
+
+.ra-auth-page [data-testid="stButton"] button {
+    min-height: 50px;
+    border-radius: 9px;
+    font-weight: 850;
+}
+
+.ra-auth-page [data-testid="stButton"] button[kind="primary"] {
+    background: #17233b !important;
+    border: 1px solid #17233b !important;
+    color: #ffffff !important;
+}
+
+.ra-auth-page [data-testid="stButton"] button[kind="primary"]:hover {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+}
+
+.ra-auth-divider {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 16px 0 10px;
+}
+
+.ra-auth-divider::before,
+.ra-auth-divider::after {
+    content: "";
+    height: 1px;
+    background: #dde5ef;
+}
+
+.ra-auth-switch {
+    color: #64748b;
+    text-align: center;
+    font-size: 13px;
+    margin: 12px 0 0;
+}
+
+.ra-auth-switch a,
+.ra-auth-link {
+    color: #172554 !important;
+    font-weight: 850;
+    text-decoration: underline;
+}
+
 .ra-onboarding .stButton > button {
     min-height: 46px;
     border: 0;
@@ -1175,6 +1313,26 @@ header[data-testid="stHeader"] [data-testid="stToolbar"],
 @media (max-width: 760px) {
     .block-container {
         padding: 1.2rem 1rem 4rem 1rem !important;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        min-height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    [data-testid="stHorizontalBlock"] > div:first-child {
+        min-height: 220px;
+        border-radius: 18px 18px 0 0;
+    }
+
+    [data-testid="stHorizontalBlock"] > div:last-child {
+        align-items: flex-start;
+        padding: 28px 20px 32px;
+    }
+
+    .ra-auth-form h1 {
+        font-size: 38px;
+        letter-spacing: -2px;
     }
 
     .ra-top-nav-wrap {
@@ -1297,6 +1455,10 @@ def _logo() -> str:
         '<path d="M8 9h8M8 13h5"/>'
         "</svg></span>"
     )
+
+
+def _auth_landing_css() -> str:
+    return LANDING_CSS.replace(".ra-auth-page ", "")
 
 
 def _load_restaurants() -> list[dict]:
@@ -1454,182 +1616,173 @@ def _top_nav(active_view: str) -> None:
 def render_login() -> None:
     """Render the demo login screen without authentication claims."""
 
-    st.markdown(LANDING_CSS, unsafe_allow_html=True)
-    _top_nav("login")
+    st.markdown(_auth_landing_css(), unsafe_allow_html=True)
 
-    st.markdown(
-        """
-        <div class="ra-login-shell">
-            <div class="ra-login-copy">
-                <div class="ra-eyebrow">Review Management Workspace</div>
-                <h1>Welcome back to <span style="color:#2563eb;">ReviewAssist.</span></h1>
-                <p>
-                    Explore AI-powered review analysis, personalized response drafts,
-                    and human-controlled approval workflows in a safe synthetic demo.
+    left, right = st.columns([1.02, 0.98], gap="medium")
+
+    with left:
+        st.markdown('<div style="width:100%;height:1px;"></div>', unsafe_allow_html=True)
+
+    with right:
+        st.markdown(
+            """
+            <div class="ra-auth-form">
+                <div class="ra-auth-kicker">ReviewAssist Workspace</div>
+                <h1>Your gateway to <span>better reviews</span></h1>
+                <p class="ra-auth-form-copy">
+                    Sign in to analyze customer feedback and manage
+                    AI-powered response drafts with human approval.
                 </p>
             </div>
-            <div class="ra-login-card">
-                <h2>Demo workspace access</h2>
-                <p>
-                    Sign in with a configured account or a locally registered demo account.
-                </p>
-                <div class="ra-login-demo-note">
-                    This is an interview-ready demonstration. Authentication and live
-                    review publishing are not enabled.
-                </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
 
-    email = st.text_input(
-        "Email",
-        placeholder="manager@example.com",
-        key="reviewassist_login_email",
-    )
-    show_password = st.checkbox(
-        "Show password",
-        key="reviewassist_login_show_password",
-    )
-    password = st.text_input(
-        "Password",
-        type="default" if show_password else "password",
-        placeholder="Enter your password",
-        key="reviewassist_login_password",
-    )
+        email = st.text_input(
+            "Email",
+            placeholder="manager@example.com",
+            key="reviewassist_login_email",
+        )
+        show_password = st.checkbox(
+            "Show password",
+            key="reviewassist_login_show_password",
+        )
+        password = st.text_input(
+            "Password",
+            type="default" if show_password else "password",
+            placeholder="********",
+            key="reviewassist_login_password",
+        )
 
-    if st.button("Sign In", type="primary", use_container_width=True):
-        email_value = email.strip()
+        option_left, option_right = st.columns(2)
+        with option_left:
+            st.checkbox("Remember me", key="reviewassist_remember_me")
+        with option_right:
+            st.markdown(
+                '<div style="text-align:right;padding-top:9px;">'
+                '<a class="ra-auth-link" href="?view=login">Forgot password?</a>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
 
-        if not email_value:
-            st.error("Enter your email address.")
-        elif "@" not in email_value:
-            st.error("Enter a valid email address.")
-        elif not password:
-            st.error("Enter your password.")
-        elif authenticate(email_value, password):
-            st.session_state.authenticated = True
-            st.session_state.authenticated_email = email_value
-            st.session_state.pop("reviewassist_login_password", None)
-            st.success("Sign-in successful.")
-            st.query_params["view"] = "demo"
-            st.rerun()
-        else:
-            st.error("Invalid email or password.")
+        if st.button(
+            "Log In - Continue to Workspace",
+            type="primary",
+            use_container_width=True,
+        ):
+            email_value = email.strip()
+            if not email_value:
+                st.error("Enter your email address.")
+            elif "@" not in email_value:
+                st.error("Enter a valid email address.")
+            elif not password:
+                st.error("Enter your password.")
+            elif authenticate(email_value, password):
+                st.session_state.authenticated = True
+                st.session_state.authenticated_email = email_value
+                st.session_state.pop("reviewassist_login_password", None)
+                st.query_params["view"] = "demo"
+                st.rerun()
+            else:
+                st.error("Invalid email or password.")
 
-    st.markdown(
-        """
-        <p style="text-align:center;margin-top:16px;">
-            New to ReviewAssist?
-            <a href="?view=signup" style="color:#2563eb;font-weight:800;">
-                Sign Up
-            </a>
-        </p>
-        """,
-        unsafe_allow_html=True,
-    )
+        st.markdown('<div class="ra-auth-divider">Or</div>', unsafe_allow_html=True)
+        if st.button("Sign in with Google", use_container_width=True):
+            st.info("Google sign-in requires OAuth configuration.")
 
-    st.markdown(
-        """
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+        st.markdown(
+            '<p class="ra-auth-switch">'
+            'New to ReviewAssist? '
+            '<a href="?view=signup">Create an account</a>'
+            '</p>',
+            unsafe_allow_html=True,
+        )
 
 
 def render_signup() -> None:
     """Render secure local account registration."""
 
-    st.markdown(LANDING_CSS, unsafe_allow_html=True)
-    _top_nav("signup")
+    st.markdown(_auth_landing_css(), unsafe_allow_html=True)
 
-    st.markdown(
-        """
-        <div class="ra-login-shell">
-            <div class="ra-login-copy">
-                <div class="ra-eyebrow">Create ReviewAssist Account</div>
-                <h1>Get started with <span style="color:#2563eb;">ReviewAssist.</span></h1>
-                <p>
-                    Create a secure demo account to enter the workspace with your
-                    registered email and a password protected by scrypt hashing.
+    left, right = st.columns([1.02, 0.98], gap="medium")
+
+    with left:
+        st.markdown('<div style="width:100%;height:1px;"></div>', unsafe_allow_html=True)
+
+    with right:
+        st.markdown(
+            """
+            <div class="ra-auth-form">
+                <div class="ra-auth-kicker">Create ReviewAssist Account</div>
+                <h1>Start managing <span>every review</span></h1>
+                <p class="ra-auth-form-copy">
+                    Create a secure demo account and enter the
+                    restaurant review workspace.
                 </p>
             </div>
-            <div class="ra-login-card">
-                <h2>Create your account</h2>
-                <p>Use at least 8 characters for your password.</p>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
 
-    email = st.text_input(
-        "Email",
-        placeholder="manager@example.com",
-        key="reviewassist_signup_email",
-    )
-    show_password = st.checkbox(
-        "Show password",
-        key="reviewassist_signup_show_password",
-    )
-    password = st.text_input(
-        "Password",
-        type="default" if show_password else "password",
-        placeholder="Create a password",
-        key="reviewassist_signup_password",
-    )
-    confirm_password = st.text_input(
-        "Confirm password",
-        type="default" if show_password else "password",
-        placeholder="Repeat your password",
-        key="reviewassist_signup_confirm_password",
-    )
+        email = st.text_input(
+            "Email",
+            placeholder="manager@example.com",
+            key="reviewassist_signup_email",
+        )
+        show_password = st.checkbox(
+            "Show password",
+            key="reviewassist_signup_show_password",
+        )
+        password = st.text_input(
+            "Password",
+            type="default" if show_password else "password",
+            placeholder="Create a password",
+            key="reviewassist_signup_password",
+        )
+        confirm_password = st.text_input(
+            "Confirm password",
+            type="default" if show_password else "password",
+            placeholder="Repeat your password",
+            key="reviewassist_signup_confirm_password",
+        )
 
-    if st.button(
-        "Create Account",
-        type="primary",
-        use_container_width=True,
-    ):
-        email_value = email.strip()
-
-        if not email_value:
-            st.error("Enter your email address.")
-        elif "@" not in email_value or "." not in email_value:
-            st.error("Enter a valid email address.")
-        elif len(password) < 8:
-            st.error("Password must be at least 8 characters.")
-        elif password != confirm_password:
-            st.error("Passwords do not match.")
-        else:
-            success, result = register_user(email_value, password)
-            if not success:
-                st.error(result)
+        if st.button(
+            "Create Account",
+            type="primary",
+            use_container_width=True,
+        ):
+            email_value = email.strip()
+            if not email_value:
+                st.error("Enter your email address.")
+            elif "@" not in email_value or "." not in email_value:
+                st.error("Enter a valid email address.")
+            elif len(password) < 8:
+                st.error("Password must be at least 8 characters.")
+            elif password != confirm_password:
+                st.error("Passwords do not match.")
             else:
-                st.session_state.authenticated = True
-                st.session_state.authenticated_email = result
-                st.session_state.pop(
-                    "reviewassist_signup_password",
-                    None,
-                )
-                st.session_state.pop(
-                    "reviewassist_signup_confirm_password",
-                    None,
-                )
-                st.success("Account created successfully.")
-                st.query_params["view"] = "demo"
-                st.rerun()
+                success, result = register_user(email_value, password)
+                if not success:
+                    st.error(result)
+                else:
+                    st.session_state.authenticated = True
+                    st.session_state.authenticated_email = result
+                    st.session_state.pop("reviewassist_signup_password", None)
+                    st.session_state.pop("reviewassist_signup_confirm_password", None)
+                    st.query_params["view"] = "demo"
+                    st.rerun()
 
-    st.markdown(
-        """
-                <p style="text-align:center;margin-top:16px;">
-                    Already have an account?
-                    <a href="?view=login" style="color:#2563eb;font-weight:800;">
-                        Log In
-                    </a>
-                </p>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+        st.markdown('<div class="ra-auth-divider">Or</div>', unsafe_allow_html=True)
+        if st.button("Sign up with Google", use_container_width=True):
+            st.info("Google sign-up requires OAuth configuration.")
+
+        st.markdown(
+            '<p class="ra-auth-switch">'
+            'Already have an account? '
+            '<a href="?view=login">Log In</a>'
+            '</p>',
+            unsafe_allow_html=True,
+        )
 
 
 def render_landing_page(restaurant_id: str = "REST001") -> None:
