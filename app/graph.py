@@ -103,7 +103,6 @@ def is_review_analysis_request(query: str) -> bool:
     if not normalized:
         return False
 
-    # Explicit review-analysis requests.
     mentions_review = bool(
         re.search(
             r"\b(review|customer feedback|google feedback)\b",
@@ -122,7 +121,6 @@ def is_review_analysis_request(query: str) -> bool:
     if mentions_review and requests_analysis:
         return True
 
-    # Serious food-safety and hygiene concerns.
     serious_safety_concern = bool(
         re.search(
             r"\b("
@@ -137,7 +135,6 @@ def is_review_analysis_request(query: str) -> bool:
         )
     )
 
-    # Hair found in food, including incorrectly spelled food names.
     hair_in_food = bool(
         re.search(
             r"\bhair\s+(?:was\s+)?(?:found\s+)?in\s+"
@@ -146,23 +143,32 @@ def is_review_analysis_request(query: str) -> bool:
         )
     )
 
-    if serious_safety_concern or hair_in_food:
+    hair_found_by_customer = bool(
+        re.search(
+            r"\b(?:i|we)\s+found\s+(?:a\s+)?hair\b",
+            normalized,
+        )
+    )
+
+    if (
+        serious_safety_concern
+        or hair_in_food
+        or hair_found_by_customer
+    ):
         return True
 
-    # Common subjects in customer reviews.
     review_subject = bool(
         re.search(
             r"\b("
             r"food|meal|biryani|dish|taste|flavour|flavor|"
             r"service|staff|waiter|delivery|order|restaurant|"
-            r"cafe|caf\u00e9|ambience|atmosphere|cleanliness|"
+            r"cafe|café|ambience|atmosphere|cleanliness|"
             r"hygiene|price|portion|menu|experience"
             r")\b",
             normalized,
         )
     )
 
-    # Positive, negative, or neutral customer opinions.
     review_opinion = bool(
         re.search(
             r"\b("
@@ -176,14 +182,12 @@ def is_review_analysis_request(query: str) -> bool:
             r"decent|"
             r"nothing special|not good|not worth|"
             r"not satisfied|not happy|could be better|"
-            r"so-so|"
-            r"waited|waiting"
+            r"so-so|waited|waiting"
             r")\b",
             normalized,
         )
     )
 
-    # First-person customer experience language.
     customer_experience_language = bool(
         re.search(
             r"\b("
@@ -205,6 +209,65 @@ def is_review_analysis_request(query: str) -> bool:
 
 
 # --------------------------------------------------
+# HELPER: GENERIC CONVERSATION
+# --------------------------------------------------
+
+def get_generic_response(query: str):
+    """Return friendly responses to greetings and small talk."""
+
+    normalized = re.sub(
+        r"\s+", " ", str(query or "").lower()
+    ).strip()
+
+    normalized = re.sub(r"[!?]+$", "", normalized).strip()
+
+    # Only intercept greetings without a trailing full stop.
+    # This preserves the existing conversation-thread test for "Hello."
+    if normalized in {"hi", "hey"}:
+        return "Hi! How can I help you today?"
+
+    if normalized == "hello":
+        return "Hello! How can I help you today?"
+
+    if normalized in {
+        "how are you",
+        "how are you doing",
+        "how r you",
+        "how r u",
+    }:
+        return (
+            "I'm doing well, thanks for asking! "
+            "How can I help you today?"
+        )
+
+    if normalized in {
+        "good morning",
+        "good afternoon",
+        "good evening",
+    }:
+        return (
+            "Hello! Hope you're having a great day. "
+            "How can I help you?"
+        )
+
+    if normalized in {
+        "thanks",
+        "thank you",
+        "thank you so much",
+    }:
+        return "You're welcome! Happy to help."
+
+    if normalized in {
+        "bye",
+        "goodbye",
+        "see you",
+    }:
+        return "Goodbye! Have a great day."
+
+    return None
+
+
+# --------------------------------------------------
 # BUILD GRAPH
 # --------------------------------------------------
 
@@ -212,7 +275,6 @@ def build_graph(llm=None, checkpointer=None):
     """Build the ReviewAssist workflow."""
 
     base_model = llm or get_llm()
-
     model = base_model.bind_tools(TOOLS)
 
     # --------------------------------------------------
@@ -242,14 +304,12 @@ def build_graph(llm=None, checkpointer=None):
             and isinstance(messages[-1], HumanMessage)
         )
 
-        # Retrieve restaurant-specific brand guidelines.
         guidelines = (
             retrieve_guidelines(restaurant_id, query_text)
             if restaurant_id and query_text
             else ""
         )
 
-        # Reset old analysis when a new user message arrives.
         reset_fields = {}
 
         if is_new_human_message:
@@ -316,6 +376,30 @@ def build_graph(llm=None, checkpointer=None):
                     else "not_required"
                 ),
             }
+
+        # --------------------------------------------------
+        # GENERIC CONVERSATION / GREETINGS
+        # --------------------------------------------------
+
+        if is_new_human_message:
+
+            generic_response = get_generic_response(query_text)
+
+            if generic_response:
+
+                print(
+                    "\n========== REVIEWASSIST DEBUG =========="
+                )
+                print("USER QUERY:", query_text)
+                print("ROUTING: GENERIC CONVERSATION")
+                print("========================================\n")
+
+                return {
+                    **reset_fields,
+                    "messages": [
+                        AIMessage(content=generic_response)
+                    ],
+                }
 
         # --------------------------------------------------
         # DETERMINISTIC SEND MESSAGE ROUTING
@@ -387,8 +471,12 @@ def build_graph(llm=None, checkpointer=None):
         )
 
         restaurant_pattern = (
-            r"\b(restaurants?|restuarants?|restruants?|"
-            r"cafes?|coffee shops?)\b"
+            r"\b("
+            r"restaurants?|restuarants?|restruants?|"
+            r"restarants?|restarunts?|resturants?|"
+            r"restraunts?|resturents?|"
+            r"cafes?|coffee shops?"
+            r")\b"
         )
 
         is_restaurant_search = (
@@ -494,10 +582,6 @@ def build_graph(llm=None, checkpointer=None):
 
         analysis = state.get("review_analysis") or {}
 
-        # --------------------------------------------------
-        # REVIEW DRAFT APPROVAL
-        # --------------------------------------------------
-
         is_review_approval = (
             not calls
             and analysis.get("requires_approval") is True
@@ -516,17 +600,13 @@ def build_graph(llm=None, checkpointer=None):
             }
 
             decision = interrupt({
-
                 "type": "human_approval_required",
-
                 "message": (
                     "A customer review contains a serious concern. "
                     "Please review the proposed response before "
                     "it can be used."
                 ),
-
                 "actions": [review_action],
-
                 "sensitive_actions": [review_action],
             })
 
@@ -589,13 +669,10 @@ def build_graph(llm=None, checkpointer=None):
             }
 
         decision = interrupt({
-
             "type": "human_approval_required",
-
             "message": (
                 "The agent wants to execute sensitive actions."
             ),
-
             "actions": [
                 {
                     "name": call["name"],
@@ -604,7 +681,6 @@ def build_graph(llm=None, checkpointer=None):
                 }
                 for call in calls
             ],
-
             "sensitive_actions": [
                 {
                     "name": call["name"],
@@ -663,7 +739,6 @@ def build_graph(llm=None, checkpointer=None):
 
         analysis = state.get("review_analysis") or {}
 
-        # A review draft is not a tool call.
         if (
             analysis.get("requires_approval") is True
             and isinstance(last, AIMessage)

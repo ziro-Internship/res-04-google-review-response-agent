@@ -166,11 +166,32 @@ def _contains_term(text: str, terms: tuple[str, ...]) -> bool:
     return False
 
 
+def _has_hair_complaint(text: str) -> bool:
+    """Detect hair-related food hygiene complaints, including short phrases."""
+
+    normalized = re.sub(r"\s+", " ", text.lower()).strip()
+
+    patterns = (
+        # Examples: hair in biryani, hair was found in rice
+        r"\bhair\s+(?:was\s+)?(?:found\s+)?in\s+(?:my\s+)?[a-z]+\b",
+
+        # Examples: I found hair, We found a hair
+        r"\b(?:i|we)\s+found\s+(?:a\s+)?hair\b",
+    )
+
+    return any(re.search(pattern, normalized) for pattern in patterns)
+
+
 def _rule_based_analysis(review_text: str) -> ReviewAnalysis:
     """Provide a local fallback when the model lacks structured output."""
 
     safety_issue = _contains_term(review_text, FOOD_SAFETY_TERMS)
-    hygiene_issue = _contains_term(review_text, HYGIENE_TERMS)
+
+    hygiene_issue = (
+        _contains_term(review_text, HYGIENE_TERMS)
+        or _has_hair_complaint(review_text)
+    )
+
     is_negative = _contains_term(review_text, NEGATIVE_TERMS)
     is_positive = _contains_term(review_text, POSITIVE_TERMS)
     is_neutral = _contains_term(review_text, NEUTRAL_TERMS)
@@ -295,6 +316,8 @@ Classification rules:
 - Food safety and serious customer-health complaints are critical
   and require human approval.
 - Hygiene complaints are high risk and require human approval.
+- Finding hair in food is a hygiene complaint, even when the
+  food name is misspelled or the wording is informal.
 - Neutral feedback such as "okay", "average", and
   "nothing special" should be classified as neutral and low risk.
 - When positive and negative feedback appear together,
@@ -322,7 +345,12 @@ Important response rules:
 
     # Deterministic classification overrides.
     safety_issue = _contains_term(review_text, FOOD_SAFETY_TERMS)
-    hygiene_issue = _contains_term(review_text, HYGIENE_TERMS)
+
+    hygiene_issue = (
+        _contains_term(review_text, HYGIENE_TERMS)
+        or _has_hair_complaint(review_text)
+    )
+
     negative_feedback = _contains_term(review_text, NEGATIVE_TERMS)
     positive_feedback = _contains_term(review_text, POSITIVE_TERMS)
     neutral_feedback = _contains_term(review_text, NEUTRAL_TERMS)

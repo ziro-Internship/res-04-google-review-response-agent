@@ -43,18 +43,27 @@ def search_restaurants(query: str) -> str:
     Returns up to 5 matching restaurant records as JSON.
     """
 
-    query = query.lower().strip()
+    query = str(query or "").lower().strip()
 
     if not query:
         return "[]"
 
     records = _records()
 
-    # Remove natural-language search instructions.
+    # Remove natural-language instructions and common
+    # misspellings of restaurant-related search words.
     stopwords = {
         "find", "show", "search", "get", "list",
         "me", "the", "in", "at", "near", "for",
-        "restaurants", "restaurant", "cafes", "cafe",
+        "restaurants", "restaurant",
+        "restarunt", "restarunts",
+        "restarants", "restarants",
+        "restuarant", "restuarants",
+        "resturant", "resturants",
+        "restraunt", "restraunts",
+        "restruant", "restruants",
+        "resturent", "resturents",
+        "cafes", "cafe",
         "please", "want", "to", "looking", "of",
         "best", "all"
     }
@@ -72,14 +81,14 @@ def search_restaurants(query: str) -> str:
     results = []
 
     for restaurant in records:
-
         searchable_text = " ".join([
-            restaurant.get("name", ""),
-            restaurant.get("city", ""),
-            restaurant.get("area", "")
+            str(restaurant.get("name", "")),
+            str(restaurant.get("city", "")),
+            str(restaurant.get("area", ""))
         ]).lower()
 
-        # Match all meaningful search keywords.
+        # Match all meaningful keywords against the
+        # restaurant name, city, and area.
         if all(word in searchable_text for word in keywords):
             results.append(restaurant)
 
