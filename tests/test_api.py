@@ -1,8 +1,12 @@
+
 from fastapi.testclient import TestClient
 
 from app.api import app
 from app.auth import hash_password
+from app.llm import OfflineLLM
+import app.api as api_module
 import app.auth as auth_module
+
 
 client = TestClient(app)
 
@@ -11,10 +15,33 @@ def test_health():
     assert client.get("/health").json() == {"ok": True}
 
 
-def test_chat_and_approve():
-    r = client.post("/chat", json={"thread_id": "api1", "message": "send Asha: meeting at 5"}).json()
+def test_chat_and_approve(monkeypatch):
+    # Use the offline model so this test never consumes Groq API requests.
+    # monkeypatch automatically restores the original graph after the test.
+    monkeypatch.setattr(
+        api_module,
+        "graph",
+        api_module.build_graph(llm=OfflineLLM()),
+    )
+
+    r = client.post(
+        "/chat",
+        json={
+            "thread_id": "api1",
+            "message": "send Asha: meeting at 5",
+        },
+    ).json()
+
     assert r["pending_action"]["name"] == "send_message"
-    r = client.post("/approve", json={"thread_id": "api1", "approve": True}).json()
+
+    r = client.post(
+        "/approve",
+        json={
+            "thread_id": "api1",
+            "approve": True,
+        },
+    ).json()
+
     assert "(demo) message to Asha" in r["reply"]
 
 
@@ -25,7 +52,10 @@ def test_login_rejects_when_no_credentials_exist(monkeypatch, tmp_path):
 
     response = client.post(
         "/login",
-        json={"email": "manager@example.com", "password": "test-password"},
+        json={
+            "email": "manager@example.com",
+            "password": "test-password",
+        },
     )
 
     assert response.status_code == 401
@@ -41,7 +71,10 @@ def test_login_rejects_invalid_credentials(monkeypatch):
 
     response = client.post(
         "/login",
-        json={"email": "manager@example.com", "password": "wrong-password"},
+        json={
+            "email": "manager@example.com",
+            "password": "wrong-password",
+        },
     )
 
     assert response.status_code == 401
@@ -57,7 +90,10 @@ def test_login_accepts_configured_credentials(monkeypatch):
 
     response = client.post(
         "/login",
-        json={"email": "manager@example.com", "password": "correct-password"},
+        json={
+            "email": "manager@example.com",
+            "password": "correct-password",
+        },
     )
 
     assert response.status_code == 200

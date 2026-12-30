@@ -28,6 +28,7 @@ import streamlit as st
 
 from app.reviews.dashboard import render_review_queue
 from app.ui.landing import render_landing_page
+from app.client_config import load_client_config
 
 
 # =========================================================
@@ -74,6 +75,15 @@ def get_backend_api_url():
 
 
 API_URL = get_backend_api_url()
+
+# =========================================================
+# ACTIVE CLIENT CONFIGURATION — DAY 17
+# =========================================================
+
+CLIENT_CONFIG = load_client_config()
+
+DEFAULT_RESTAURANT_ID = CLIENT_CONFIG["restaurant_id"]
+CLIENT_NAME = CLIENT_CONFIG["client_name"]
 
 
 # =========================================================
@@ -768,7 +778,7 @@ if "show_landing_page" not in st.session_state:
     st.session_state.show_landing_page = True
 
 if "selected_restaurant_id" not in st.session_state:
-    st.session_state.selected_restaurant_id = "REST001"
+    st.session_state.selected_restaurant_id = DEFAULT_RESTAURANT_ID
 
 
 # =========================================================
