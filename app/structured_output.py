@@ -1,10 +1,14 @@
 
 """Structured output support for restaurant review analysis."""
 
+import logging
 import re
 
 from app.llm import get_llm
 from app.schemas.review import ReviewAnalysis
+
+
+logger = logging.getLogger(__name__)
 
 
 FOOD_SAFETY_TERMS = (
@@ -167,15 +171,12 @@ def _contains_term(text: str, terms: tuple[str, ...]) -> bool:
 
 
 def _has_hair_complaint(text: str) -> bool:
-    """Detect hair-related food hygiene complaints, including short phrases."""
+    """Detect hair-related food hygiene complaints."""
 
     normalized = re.sub(r"\s+", " ", text.lower()).strip()
 
     patterns = (
-        # Examples: hair in biryani, hair was found in rice
         r"\bhair\s+(?:was\s+)?(?:found\s+)?in\s+(?:my\s+)?[a-z]+\b",
-
-        # Examples: I found hair, We found a hair
         r"\b(?:i|we)\s+found\s+(?:a\s+)?hair\b",
     )
 
@@ -183,7 +184,7 @@ def _has_hair_complaint(text: str) -> bool:
 
 
 def _rule_based_analysis(review_text: str) -> ReviewAnalysis:
-    """Provide a local fallback when the model lacks structured output."""
+    """Provide local analysis when the LLM is unavailable."""
 
     safety_issue = _contains_term(review_text, FOOD_SAFETY_TERMS)
 
@@ -272,26 +273,115 @@ def _rule_based_analysis(review_text: str) -> ReviewAnalysis:
     )
 
 
+def _apply_safety_overrides(
+    analysis: ReviewAnalysis,
+    review_text: str,
+) -> ReviewAnalysis:
+    """Enforce deterministic safety and sentiment rules."""
+
+    safety_issue = _contains_term(review_text, FOOD_SAFETY_TERMS)
+
+    hygiene_issue = (
+        _contains_term(review_text, HYGIENE_TERMS)
+        or _has_hair_complaint(review_text)
+    )
+
+    negative_feedback = _contains_term(review_text, NEGATIVE_TERMS)
+    positive_feedback = _contains_term(review_text, POSITIVE_TERMS)
+    neutral_feedback = _contains_term(review_text, NEUTRAL_TERMS)
+
+    if safety_issue:
+        return analysis.model_copy(
+            update={
+                "sentiment": "negative",
+                "risk_level": "critical",
+                "requires_approval": True,
+                "reason": (
+                    "The review mentions a potential food-safety or "
+                    "customer-health concern. Human approval is required."
+                ),
+                "draft_response": SERIOUS_CONCERN_DRAFT,
+            }
+        )
+
+    if hygiene_issue:
+        return analysis.model_copy(
+            update={
+                "sentiment": "negative",
+                "risk_level": "high",
+                "requires_approval": True,
+                "reason": (
+                    "The review mentions a hygiene or customer-safety "
+                    "concern. Human approval is required."
+                ),
+                "draft_response": SERIOUS_CONCERN_DRAFT,
+            }
+        )
+
+    if negative_feedback:
+        return analysis.model_copy(
+            update={
+                "sentiment": "negative",
+                "risk_level": "medium",
+                "requires_approval": False,
+                "reason": (
+                    "The review contains negative customer feedback "
+                    "about the restaurant experience."
+                ),
+            }
+        )
+
+    if neutral_feedback:
+        return analysis.model_copy(
+            update={
+                "sentiment": "neutral",
+                "risk_level": "low",
+                "requires_approval": False,
+                "reason": "The review contains neutral customer feedback.",
+            }
+        )
+
+    if positive_feedback:
+        return analysis.model_copy(
+            update={
+                "sentiment": "positive",
+                "risk_level": "low",
+                "requires_approval": False,
+                "reason": (
+                    "Positive customer feedback with no serious concerns."
+                ),
+            }
+        )
+
+    return analysis
+
+
 def analyze_review(
     review_text: str,
     model=None,
     config=None,
     guidelines: str = "",
 ) -> ReviewAnalysis:
-    """Analyze a customer review and return validated structured output."""
+    """Analyze a customer review with automatic local fallback."""
 
     if not review_text or not review_text.strip():
         raise ValueError("Review text cannot be empty.")
 
-    active_model = model or get_llm()
-
-    # Fallback for models without structured output support.
-    if not hasattr(active_model, "with_structured_output"):
+    # Get the configured model.
+    try:
+        active_model = model if model is not None else get_llm()
+    except Exception:
+        logger.exception(
+            "Unable to initialize the LLM. Using rule-based analysis."
+        )
         return _rule_based_analysis(review_text)
 
-    structured_model = active_model.with_structured_output(
-        ReviewAnalysis
-    )
+    # Models without structured output use local analysis.
+    if not hasattr(active_model, "with_structured_output"):
+        logger.warning(
+            "Structured output is unavailable. Using rule-based analysis."
+        )
+        return _rule_based_analysis(review_text)
 
     prompt = f"""Analyze this restaurant customer review.
 
@@ -335,92 +425,32 @@ Important response rules:
 - Serious safety and hygiene concerns must require human approval.
 """
 
-    if config:
-        analysis = structured_model.invoke(prompt, config=config)
-    else:
-        analysis = structured_model.invoke(prompt)
+    # Attempt AI analysis. Any model/API/validation failure triggers fallback.
+    try:
+        structured_model = active_model.with_structured_output(
+            ReviewAnalysis
+        )
 
-    if isinstance(analysis, dict):
-        analysis = ReviewAnalysis.model_validate(analysis)
+        if config:
+            analysis = structured_model.invoke(prompt, config=config)
+        else:
+            analysis = structured_model.invoke(prompt)
 
-    # Deterministic classification overrides.
-    safety_issue = _contains_term(review_text, FOOD_SAFETY_TERMS)
+        if isinstance(analysis, dict):
+            analysis = ReviewAnalysis.model_validate(analysis)
 
-    hygiene_issue = (
-        _contains_term(review_text, HYGIENE_TERMS)
-        or _has_hair_complaint(review_text)
+        elif not isinstance(analysis, ReviewAnalysis):
+            analysis = ReviewAnalysis.model_validate(analysis)
+
+    except Exception:
+        logger.exception(
+            "LLM review analysis failed. "
+            "Switching to rule-based analysis."
+        )
+        return _rule_based_analysis(review_text)
+
+    # Apply deterministic safety rules even when the LLM succeeds.
+    return _apply_safety_overrides(
+        analysis=analysis,
+        review_text=review_text,
     )
-
-    negative_feedback = _contains_term(review_text, NEGATIVE_TERMS)
-    positive_feedback = _contains_term(review_text, POSITIVE_TERMS)
-    neutral_feedback = _contains_term(review_text, NEUTRAL_TERMS)
-
-    if safety_issue:
-
-        analysis = analysis.model_copy(
-            update={
-                "sentiment": "negative",
-                "risk_level": "critical",
-                "requires_approval": True,
-                "reason": (
-                    "The review mentions a potential food-safety or "
-                    "customer-health concern. Human approval is required."
-                ),
-                "draft_response": SERIOUS_CONCERN_DRAFT,
-            }
-        )
-
-    elif hygiene_issue:
-
-        analysis = analysis.model_copy(
-            update={
-                "sentiment": "negative",
-                "risk_level": "high",
-                "requires_approval": True,
-                "reason": (
-                    "The review mentions a hygiene or customer-safety "
-                    "concern. Human approval is required."
-                ),
-                "draft_response": SERIOUS_CONCERN_DRAFT,
-            }
-        )
-
-    elif negative_feedback:
-
-        # Ordinary negative feedback takes priority over
-        # positive words in mixed reviews.
-        analysis = analysis.model_copy(
-            update={
-                "sentiment": "negative",
-                "risk_level": "medium",
-                "requires_approval": False,
-                "reason": (
-                    "The review contains negative customer feedback "
-                    "about the restaurant experience."
-                ),
-            }
-        )
-
-    elif neutral_feedback:
-
-        analysis = analysis.model_copy(
-            update={
-                "sentiment": "neutral",
-                "risk_level": "low",
-                "requires_approval": False,
-                "reason": "The review contains neutral customer feedback.",
-            }
-        )
-
-    elif positive_feedback:
-
-        analysis = analysis.model_copy(
-            update={
-                "sentiment": "positive",
-                "risk_level": "low",
-                "requires_approval": False,
-                "reason": "Positive customer feedback with no serious concerns.",
-            }
-        )
-
-    return analysis

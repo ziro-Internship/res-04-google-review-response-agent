@@ -1,6 +1,8 @@
 
 """Review Management UI for the ReviewAssist Streamlit dashboard."""
 
+import logging
+
 import streamlit as st
 
 from app.llm import get_llm
@@ -10,6 +12,9 @@ from app.reviews.repository import (
     get_review_statistics,
 )
 from app.structured_output import analyze_review
+
+
+logger = logging.getLogger(__name__)
 
 
 @st.cache_resource
@@ -45,7 +50,9 @@ def render_ai_review_analysis(
         key=f"analyze_review_{review_id}",
     ):
         try:
-            with st.spinner("Analyzing review and retrieving brand guidelines..."):
+            with st.spinner(
+                "Analyzing review and retrieving brand guidelines..."
+            ):
                 guidelines = retrieve_guidelines(
                     restaurant_id=restaurant_id,
                     query=review_text,
@@ -64,12 +71,21 @@ def render_ai_review_analysis(
                     "guidelines": guidelines,
                 }
 
-        except Exception as exc:
-            st.error(
-                "Unable to analyze this review. "
-                "Check your model configuration and try again."
+        except Exception:
+            logger.exception(
+                "Unexpected error while analyzing review %s",
+                review_id,
             )
-            st.exception(exc)
+
+            st.error(
+                "Unable to analyze this review right now. "
+                "Please try again."
+            )
+
+            st.info(
+                "The analysis service is temporarily unavailable. "
+                "Please contact the administrator if the issue persists."
+            )
 
     result = st.session_state.get("review_analysis")
 
