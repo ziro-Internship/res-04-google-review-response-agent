@@ -106,6 +106,7 @@ def login(body: LoginIn):
 @app.post("/signup")
 def signup(body: SignupIn):
     success, result = register_user(body.email, body.password)
+
     if not success:
         raise HTTPException(
             status_code=409 if "exists" in result else 400,
@@ -155,6 +156,7 @@ def chat(body: ChatIn):
 
     interrupts = out.get("__interrupt__", [])
 
+    # Human approval is required.
     if interrupts:
         request = interrupts[0].value
 
@@ -197,6 +199,7 @@ def approve(body: ApproveIn):
         },
     }
 
+    # Resume the interrupted graph after the human decision.
     out = graph.invoke(
         Command(
             resume={
@@ -207,28 +210,45 @@ def approve(body: ApproveIn):
     )
 
     messages = out.get("messages", [])
+    approval_status = out.get("approval_status")
 
-    # Find the actual tool execution result.
-    tool_result = next(
-        (
-            message
-            for message in reversed(messages)
-            if isinstance(message, ToolMessage)
-        ),
-        None,
+    # Identify whether this was a structured review-draft approval.
+    review_analysis = out.get("review_analysis") or {}
+
+    is_review_draft_approval = (
+        review_analysis.get("requires_approval") is True
+        and approval_status in {"approved", "rejected"}
     )
 
-    if tool_result:
-        reply = tool_result.content
+    if is_review_draft_approval and messages:
 
-    elif messages:
+        # Review approval creates a new AIMessage.
+        # Never return an older restaurant-search ToolMessage.
         reply = messages[-1].content
 
     else:
-        reply = "Action cancelled."
+
+        # Preserve the existing sensitive-tool approval workflow.
+        tool_result = next(
+            (
+                message
+                for message in reversed(messages)
+                if isinstance(message, ToolMessage)
+            ),
+            None,
+        )
+
+        if tool_result:
+            reply = tool_result.content
+
+        elif messages:
+            reply = messages[-1].content
+
+        else:
+            reply = "Action cancelled."
 
     return {
         "reply": reply,
         "pending_action": None,
-        "approval_status": out.get("approval_status"),
+        "approval_status": approval_status,
     }

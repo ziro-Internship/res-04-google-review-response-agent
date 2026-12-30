@@ -1,3 +1,4 @@
+
 """Modern full-width Streamlit dashboard for ReviewAssist."""
 
 # =========================================================
@@ -1187,6 +1188,29 @@ with st.expander(
 
 if st.session_state.pending_action:
 
+    pending = st.session_state.pending_action or {}
+
+    # Extract approval details safely.
+    action_args = pending.get("args", {})
+
+    if not isinstance(action_args, dict):
+        action_args = {}
+
+    risk_level = str(
+        action_args.get("risk_level", "High")
+    ).upper()
+
+    reason = str(
+        action_args.get(
+            "reason",
+            "This review requires management approval."
+        )
+    )
+
+    draft_response = str(
+        action_args.get("draft_response", "")
+    )
+
     st.markdown("---")
 
     st.markdown(
@@ -1196,20 +1220,56 @@ if st.session_state.pending_action:
                 ⚠️ Human Approval Required
             </div>
             <div class="approval-description">
-                The agent is waiting for your decision.
-                Review the action before proceeding.
+                A sensitive customer review has been detected.
+                Please examine the risk and proposed response
+                before making a decision.
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    with st.expander(
-        "View pending action details",
-        expanded=True,
-    ):
-        st.json(st.session_state.pending_action)
+    # Risk assessment
+    st.markdown("### Review Risk Assessment")
 
+    risk_colors = {
+        "LOW": "🟢",
+        "MEDIUM": "🟡",
+        "HIGH": "🟠",
+        "CRITICAL": "🔴",
+    }
+
+    risk_icon = risk_colors.get(
+        risk_level,
+        "⚠️",
+    )
+
+    st.markdown(
+        f"**Risk level:** {risk_icon} {risk_level}"
+    )
+
+    st.warning(reason)
+
+    # Proposed response
+    st.markdown("### Proposed Review Response")
+
+    if draft_response.strip():
+
+        st.info(draft_response)
+
+    else:
+
+        st.warning(
+            "No response draft is available. "
+            "Please review this case manually."
+        )
+
+    st.caption(
+        "This is an AI-generated draft. "
+        "Approval does not publish anything to Google."
+    )
+
+    # Approval and rejection buttons
     approve_col, reject_col = st.columns(2)
 
     def submit_approval(approved):
@@ -1229,7 +1289,7 @@ if st.session_state.pending_action:
 
         reply = data.get(
             "reply",
-            "Action processed.",
+            "Approval action processed.",
         )
 
         st.session_state.messages.append(
@@ -1240,34 +1300,45 @@ if st.session_state.pending_action:
         )
 
         st.session_state.pending_action = None
+
         st.rerun()
 
     with approve_col:
 
         if st.button(
-            "✓ Approve Action",
+            "✓ Approve Draft",
             type="primary",
             use_container_width=True,
+            key="approve_review_draft",
         ):
 
             try:
+
                 submit_approval(True)
 
             except httpx.HTTPError as exc:
-                st.error(f"Approval failed: {exc}")
+
+                st.error(
+                    f"Approval failed: {exc}"
+                )
 
     with reject_col:
 
         if st.button(
-            "✕ Reject Action",
+            "✕ Reject Draft",
             use_container_width=True,
+            key="reject_review_draft",
         ):
 
             try:
+
                 submit_approval(False)
 
             except httpx.HTTPError as exc:
-                st.error(f"Rejection failed: {exc}")
+
+                st.error(
+                    f"Rejection failed: {exc}"
+                )
 
 
 # =========================================================

@@ -1,6 +1,8 @@
 
 """Structured output support for restaurant review analysis."""
 
+import re
+
 from app.llm import get_llm
 from app.schemas.review import ReviewAnalysis
 
@@ -12,6 +14,8 @@ FOOD_SAFETY_TERMS = (
     "foreign object",
     "piece of wire",
     "food poisoning",
+    "foodborne illness",
+    "food-borne illness",
     "contamination",
     "contaminated",
     "spoiled food",
@@ -22,6 +26,14 @@ FOOD_SAFETY_TERMS = (
     "mouse",
     "mold",
     "mould",
+    "became sick after eating",
+    "got sick after eating",
+    "fell sick after eating",
+    "ill after eating",
+    "illness after eating",
+    "vomiting after eating",
+    "diarrhea after eating",
+    "diarrhoea after eating",
 )
 
 HYGIENE_TERMS = (
@@ -30,8 +42,25 @@ HYGIENE_TERMS = (
     "dirty kitchen",
     "dirty restaurant",
     "dirty utensils",
+    "dirty table",
+    "dirty tables",
+    "tables were dirty",
+    "table was dirty",
     "unclean",
+    "hair in",
     "hair in food",
+    "hair found in food",
+    "hair found in my food",
+    "hair in rice",
+    "hair found in rice",
+    "hair found in my rice",
+    "hair in my rice",
+    "hair in my meal",
+    "hair found in my meal",
+    "hair in my dish",
+    "hair found in my dish",
+    "hair in my plate",
+    "hair found in my plate",
     "allergic reaction",
     "allergy reaction",
     "made me sick",
@@ -54,40 +83,87 @@ NEGATIVE_TERMS = (
     "complaint",
     "wrong",
     "sick",
-    "plastic",
-    "glass",
-    "metal",
-    "foreign object",
-    "piece of wire",
-    "food poisoning",
-    "contamination",
-    "contaminated",
-    "spoiled food",
-    "rotten food",
-    "insect",
-    "cockroach",
-    "rat",
-    "mouse",
-    "mold",
-    "mould",
-    "unhygienic",
-    "hygiene",
-    "dirty kitchen",
-    "dirty restaurant",
-    "dirty utensils",
-    "unclean",
-    "hair in food",
-    "allergic reaction",
-    "allergy reaction",
-    "made me sick",
-    "fell ill",
+    "late",
+    "delayed",
+    "delay",
+    "unhelpful",
+    "waited",
+    "waiting",
+    "overcrowded",
+    "overpriced",
+    "expensive",
+    "not satisfied",
+    "not happy",
+    "not helpful",
+    "not worth",
+    "could be better",
+    "poor service",
+    "bad service",
+    "long wait",
+    "long waiting time",
+    "staff behavior",
+    "staff attitude",
+    "unprofessional",
+    "disrespectful",
+    *FOOD_SAFETY_TERMS,
+    *HYGIENE_TERMS,
+)
+
+POSITIVE_TERMS = (
+    "excellent",
+    "amazing",
+    "awesome",
+    "great",
+    "good",
+    "delicious",
+    "friendly",
+    "wonderful",
+    "fantastic",
+    "love",
+    "loved",
+    "perfect",
+    "tasty",
+)
+
+NEUTRAL_TERMS = (
+    "okay",
+    "ok",
+    "nothing special",
+    "average",
+    "ordinary",
+    "decent",
+    "not bad",
+    "so so",
+    "so-so",
+    "neither good nor bad",
+)
+
+
+# Safe response for serious concerns.
+# Avoids unverified promises, contact details, compensation,
+# investigation claims, and future commitments.
+SERIOUS_CONCERN_DRAFT = (
+    "Thank you for bringing this concern to our attention. "
+    "We sincerely apologize for your experience. "
+    "We take food safety and hygiene seriously. "
+    "This concern requires review by restaurant management "
+    "before a response can be finalized. "
+    "Thank you for giving us the opportunity to review your feedback."
 )
 
 
 def _contains_term(text: str, terms: tuple[str, ...]) -> bool:
-    """Check for relevant terms in review text."""
-    normalized = text.lower()
-    return any(term in normalized for term in terms)
+    """Check for relevant whole words or phrases in review text."""
+
+    normalized = re.sub(r"\s+", " ", text.lower()).strip()
+
+    for term in terms:
+        pattern = r"(?<!\w)" + re.escape(term.lower()) + r"(?!\w)"
+
+        if re.search(pattern, normalized):
+            return True
+
+    return False
 
 
 def _rule_based_analysis(review_text: str) -> ReviewAnalysis:
@@ -95,44 +171,70 @@ def _rule_based_analysis(review_text: str) -> ReviewAnalysis:
 
     safety_issue = _contains_term(review_text, FOOD_SAFETY_TERMS)
     hygiene_issue = _contains_term(review_text, HYGIENE_TERMS)
-
     is_negative = _contains_term(review_text, NEGATIVE_TERMS)
+    is_positive = _contains_term(review_text, POSITIVE_TERMS)
+    is_neutral = _contains_term(review_text, NEUTRAL_TERMS)
 
     if safety_issue:
+        sentiment = "negative"
         risk_level = "critical"
         requires_approval = True
         reason = (
-            "The review mentions a potential food-safety issue. "
-            "The response requires human review."
+            "The review mentions a potential food-safety or "
+            "customer-health concern. Human approval is required."
         )
 
     elif hygiene_issue:
+        sentiment = "negative"
         risk_level = "high"
         requires_approval = True
         reason = (
             "The review mentions a hygiene or customer-safety concern. "
-            "The response requires human review."
+            "Human approval is required."
         )
 
     elif is_negative:
+        sentiment = "negative"
         risk_level = "medium"
         requires_approval = False
         reason = "The review contains negative customer feedback."
 
+    elif is_neutral:
+        sentiment = "neutral"
+        risk_level = "low"
+        requires_approval = False
+        reason = "The review contains neutral customer feedback."
+
+    elif is_positive:
+        sentiment = "positive"
+        risk_level = "low"
+        requires_approval = False
+        reason = "Positive customer feedback."
+
     else:
+        sentiment = "neutral"
         risk_level = "low"
         requires_approval = False
         reason = "No serious safety concern was identified."
 
-    sentiment = "negative" if is_negative else "neutral"
-
     if requires_approval:
+        draft_response = SERIOUS_CONCERN_DRAFT
+
+    elif sentiment == "positive":
         draft_response = (
-            "Thank you for bringing this serious concern to our attention. "
-            "We sincerely apologize for your experience. We take food "
-            "safety and hygiene seriously, and your concern needs to be "
-            "reviewed by restaurant management before we respond."
+            "Thank you so much for your wonderful feedback! "
+            "We're delighted to hear that you enjoyed your experience. "
+            "We truly appreciate your support and hope to welcome "
+            "you back soon."
         )
+
+    elif sentiment == "neutral":
+        draft_response = (
+            "Thank you for sharing your feedback with us. "
+            "We appreciate you taking the time to share your experience. "
+            "Your comments help us understand how we can improve."
+        )
+
     else:
         draft_response = (
             "Thank you for sharing your feedback with us. "
@@ -155,21 +257,14 @@ def analyze_review(
     config=None,
     guidelines: str = "",
 ) -> ReviewAnalysis:
-    """Analyze a customer review and return validated structured output.
-
-    Args:
-        review_text: Customer review or review-analysis request.
-        model: Optional injected LangChain model.
-        config: Optional RunnableConfig, including Langfuse callbacks.
-        guidelines: Retrieved restaurant-specific brand guidelines.
-    """
+    """Analyze a customer review and return validated structured output."""
 
     if not review_text or not review_text.strip():
         raise ValueError("Review text cannot be empty.")
 
     active_model = model or get_llm()
 
-    # Fallback for OfflineLLM and models without structured output.
+    # Fallback for models without structured output support.
     if not hasattr(active_model, "with_structured_output"):
         return _rule_based_analysis(review_text)
 
@@ -193,10 +288,28 @@ Return a structured analysis containing:
 - reason: a short explanation
 - draft_response: a personalized and professional response
 
-Do not invent restaurant facts.
-Do not promise compensation or claim that an investigation has
-already happened.
-For serious safety concerns, make the draft suitable for human review.
+Classification rules:
+- Ordinary complaints about slow service, rude staff, late delivery,
+  waiting time, or poor service are negative and medium risk.
+- Ordinary negative feedback does not require human approval.
+- Food safety and serious customer-health complaints are critical
+  and require human approval.
+- Hygiene complaints are high risk and require human approval.
+- Neutral feedback such as "okay", "average", and
+  "nothing special" should be classified as neutral and low risk.
+- When positive and negative feedback appear together,
+  negative sentiment takes priority.
+
+Important response rules:
+- Acknowledge the specific positive and negative feedback.
+- Do not invent restaurant facts, phone numbers, email addresses,
+  or contact details.
+- Do not promise compensation.
+- Do not claim an investigation has happened or will happen.
+- Do not promise customer contact or future updates.
+- Do not claim that corrective action has been taken.
+- Do not invent actions or commitments on behalf of the restaurant.
+- Serious safety and hygiene concerns must require human approval.
 """
 
     if config:
@@ -207,40 +320,78 @@ For serious safety concerns, make the draft suitable for human review.
     if isinstance(analysis, dict):
         analysis = ReviewAnalysis.model_validate(analysis)
 
-    # Deterministic safety override: the model cannot downgrade
-    # an explicitly identified food-safety or hygiene concern.
+    # Deterministic classification overrides.
     safety_issue = _contains_term(review_text, FOOD_SAFETY_TERMS)
     hygiene_issue = _contains_term(review_text, HYGIENE_TERMS)
+    negative_feedback = _contains_term(review_text, NEGATIVE_TERMS)
+    positive_feedback = _contains_term(review_text, POSITIVE_TERMS)
+    neutral_feedback = _contains_term(review_text, NEUTRAL_TERMS)
 
-    if safety_issue or hygiene_issue:
-        updated_risk = "critical" if safety_issue else "high"
-
-        updated_reason = (
-            "The review mentions a potential food-safety concern. "
-            "Human approval is required."
-            if safety_issue
-            else
-            "The review mentions a hygiene or customer-safety concern. "
-            "Human approval is required."
-        )
-
-        updated_draft = analysis.draft_response
-
-        if not updated_draft.strip():
-            updated_draft = (
-                "Thank you for bringing this concern to our attention. "
-                "We take food safety and hygiene seriously. "
-                "Your concern needs to be reviewed by restaurant "
-                "management before a response is issued."
-            )
+    if safety_issue:
 
         analysis = analysis.model_copy(
             update={
                 "sentiment": "negative",
-                "risk_level": updated_risk,
+                "risk_level": "critical",
                 "requires_approval": True,
-                "reason": updated_reason,
-                "draft_response": updated_draft,
+                "reason": (
+                    "The review mentions a potential food-safety or "
+                    "customer-health concern. Human approval is required."
+                ),
+                "draft_response": SERIOUS_CONCERN_DRAFT,
+            }
+        )
+
+    elif hygiene_issue:
+
+        analysis = analysis.model_copy(
+            update={
+                "sentiment": "negative",
+                "risk_level": "high",
+                "requires_approval": True,
+                "reason": (
+                    "The review mentions a hygiene or customer-safety "
+                    "concern. Human approval is required."
+                ),
+                "draft_response": SERIOUS_CONCERN_DRAFT,
+            }
+        )
+
+    elif negative_feedback:
+
+        # Ordinary negative feedback takes priority over
+        # positive words in mixed reviews.
+        analysis = analysis.model_copy(
+            update={
+                "sentiment": "negative",
+                "risk_level": "medium",
+                "requires_approval": False,
+                "reason": (
+                    "The review contains negative customer feedback "
+                    "about the restaurant experience."
+                ),
+            }
+        )
+
+    elif neutral_feedback:
+
+        analysis = analysis.model_copy(
+            update={
+                "sentiment": "neutral",
+                "risk_level": "low",
+                "requires_approval": False,
+                "reason": "The review contains neutral customer feedback.",
+            }
+        )
+
+    elif positive_feedback:
+
+        analysis = analysis.model_copy(
+            update={
+                "sentiment": "positive",
+                "risk_level": "low",
+                "requires_approval": False,
+                "reason": "Positive customer feedback with no serious concerns.",
             }
         )
 

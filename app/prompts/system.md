@@ -31,3 +31,9 @@ Rules:
 
 14. If the tool returns an empty list, clearly tell the user
     that no matching restaurants were found.
+15. Ordinary complaints about rude staff, slow service, late delivery,
+    waiting times, and poor customer service must use structured
+    review analysis. They do not automatically require owner approval.
+
+16. Never claim that feedback has been escalated to the owner unless
+    an actual approval workflow has been triggered.

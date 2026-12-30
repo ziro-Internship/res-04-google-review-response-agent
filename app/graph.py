@@ -1,3 +1,4 @@
+
 """ReviewAssist agent graph with structured review analysis and approval."""
 
 import json
@@ -91,10 +92,8 @@ def format_search_results(content):
 
 def is_review_analysis_request(query: str) -> bool:
     """
-    Identify explicit review-analysis prompts and raw customer reviews.
-
-    Serious food-safety incidents must enter structured review analysis,
-    even when the user pastes only the review text.
+    Identify explicit review-analysis requests and raw customer reviews.
+    Route food-safety and hygiene complaints to structured analysis.
     """
 
     normalized = re.sub(
@@ -123,65 +122,78 @@ def is_review_analysis_request(query: str) -> bool:
     if mentions_review and requests_analysis:
         return True
 
-    # Serious food-safety and hygiene incidents.
-    # A general mention of "food safety" alone is not sufficient.
+    # Serious food-safety and hygiene concerns.
     serious_safety_concern = bool(
         re.search(
             r"\b("
             r"plastic|glass|metal|stone|foreign object|"
             r"food poisoning|got sick|fell sick|made me sick|"
             r"contaminat(?:ed|ion)|raw chicken|undercooked|"
-            r"rotten|spoiled|mould|mold|"
-            r"food[- ]borne|"
+            r"rotten|spoiled|mould|mold|food[- ]borne|"
             r"unhygienic|poor hygiene|dirty kitchen|"
-            r"pest|cockroach|insect|hair in (?:my )?food"
+            r"pest|cockroach|insect"
             r")\b",
             normalized,
         )
     )
 
-    if serious_safety_concern:
+    # Hair found in food, including incorrectly spelled food names.
+    hair_in_food = bool(
+        re.search(
+            r"\bhair\s+(?:was\s+)?(?:found\s+)?in\s+"
+            r"(?:my\s+)?[a-z]+\b",
+            normalized,
+        )
+    )
+
+    if serious_safety_concern or hair_in_food:
         return True
 
-    # Detect common raw customer-review subjects.
+    # Common subjects in customer reviews.
     review_subject = bool(
         re.search(
             r"\b("
             r"food|meal|biryani|dish|taste|flavour|flavor|"
-            r"service|staff|waiter|delivery|order|restaurant|cafe|café|"
-            r"ambience|atmosphere|cleanliness|hygiene|"
-            r"price|portion|menu"
+            r"service|staff|waiter|delivery|order|restaurant|"
+            r"cafe|caf\u00e9|ambience|atmosphere|cleanliness|"
+            r"hygiene|price|portion|menu|experience"
             r")\b",
             normalized,
         )
     )
 
-    # Detect positive or negative customer opinions.
+    # Positive, negative, or neutral customer opinions.
     review_opinion = bool(
         re.search(
             r"\b("
             r"delicious|excellent|great|good|amazing|awesome|"
             r"wonderful|fantastic|love|loved|enjoy|enjoyed|"
             r"tasty|fresh|friendly|polite|"
-            r"bad|poor|terrible|awful|disappoint(?:ed|ing)?|"
-            r"late|delay(?:ed)?|cold|overpriced|"
-            r"unacceptable|worst|recommend|"
-            r"not good|not worth"
+            r"bad|poor|terrible|awful|rude|unhelpful|"
+            r"disappoint(?:ed|ing)?|late|delayed|delay|"
+            r"slow|cold|overpriced|expensive|unacceptable|"
+            r"worst|recommend|okay|ok|average|ordinary|"
+            r"decent|"
+            r"nothing special|not good|not worth|"
+            r"not satisfied|not happy|could be better|"
+            r"so-so|"
+            r"waited|waiting"
             r")\b",
             normalized,
         )
     )
 
-    # Detect first-person customer experience language.
+    # First-person customer experience language.
     customer_experience_language = bool(
         re.search(
             r"\b("
-            r"i (?:found|ordered|visited|tried|ate|had|received|"
-            r"experienced|loved|enjoyed|was|were)|"
-            r"we (?:found|ordered|visited|tried|ate|had|"
-            r"experienced|loved|enjoyed)|"
-            r"customer (?:says|said|mentioned|reported|complained)|"
-            r"the (?:food|meal|biryani|dish|service|staff|delivery|order)"
+            r"i\s+(?:found|ordered|visited|tried|ate|had|"
+            r"received|experienced|loved|enjoyed|was|were)|"
+            r"we\s+(?:found|ordered|visited|tried|ate|had|"
+            r"experienced|loved|enjoyed|waited)|"
+            r"customer\s+(?:says|said|mentioned|reported|complained)|"
+            r"the\s+(?:food|meal|biryani|dish|service|staff|"
+            r"delivery|order|restaurant|experience)"
             r")\b",
             normalized,
         )
