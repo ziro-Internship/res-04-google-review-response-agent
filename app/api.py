@@ -6,13 +6,15 @@ from dotenv import load_dotenv
 # Load environment variables before initializing Langfuse.
 load_dotenv()
 
-from fastapi import FastAPI
-from langchain_core.messages import HumanMessage, ToolMessage
+from fastapi import FastAPI, HTTPException
+from langchain_core.messages import ToolMessage, HumanMessage
 from langgraph.types import Command
 from langfuse import get_client
 from langfuse.langchain import CallbackHandler
 from pydantic import BaseModel, Field
 
+from app.auth import authenticate, authentication_configured
+from app.auth import register_user
 from app.graph import build_graph
 
 
@@ -28,7 +30,14 @@ langfuse_handler = CallbackHandler()
 # APPLICATION CONFIGURATION
 # --------------------------------------------------
 
-app = FastAPI(title="Google Review Response Agent")
+app = FastAPI(
+    title="Google Review Response Agent",
+    description=(
+        "ReviewAssist - AI-powered Google Review "
+        "Analysis and Response Management"
+    ),
+    version="1.0.0",
+)
 
 graph = build_graph()
 
@@ -40,12 +49,25 @@ graph = build_graph()
 class ChatIn(BaseModel):
     thread_id: str = Field(min_length=1, max_length=100)
     message: str = Field(min_length=1, max_length=4000)
-    restaurant_id: str | None = Field(default=None, max_length=50)
+    restaurant_id: str | None = Field(
+        default=None,
+        max_length=50,
+    )
 
 
 class ApproveIn(BaseModel):
     thread_id: str = Field(min_length=1, max_length=100)
     approve: bool
+
+
+class LoginIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=1024)
+
+
+class SignupIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=8, max_length=1024)
 
 
 # --------------------------------------------------
@@ -58,6 +80,50 @@ def health():
 
 
 # --------------------------------------------------
+# DEMO AUTHENTICATION
+# --------------------------------------------------
+
+@app.post("/login")
+def login(body: LoginIn):
+    if not authenticate(body.email, body.password):
+        raise HTTPException(
+            status_code=401,
+            detail={
+                "authenticated": False,
+                "configured": authentication_configured(),
+                "error": "Invalid email or password.",
+            },
+        )
+
+    return {
+        "authenticated": True,
+        "configured": True,
+        "email": body.email.strip(),
+        "error": None,
+    }
+
+
+@app.post("/signup")
+def signup(body: SignupIn):
+    success, result = register_user(body.email, body.password)
+    if not success:
+        raise HTTPException(
+            status_code=409 if "exists" in result else 400,
+            detail={
+                "created": False,
+                "error": result,
+            },
+        )
+
+    return {
+        "created": True,
+        "authenticated": True,
+        "email": result,
+        "error": None,
+    }
+
+
+# --------------------------------------------------
 # CHAT ENDPOINT
 # --------------------------------------------------
 
@@ -66,14 +132,14 @@ def chat(body: ChatIn):
 
     config = {
         "configurable": {
-            "thread_id": body.thread_id
+            "thread_id": body.thread_id,
         },
         "callbacks": [langfuse_handler],
         "run_name": "ReviewAssist Chat",
         "metadata": {
             "thread_id": body.thread_id,
-            "restaurant_id": body.restaurant_id or "unknown"
-        }
+            "restaurant_id": body.restaurant_id or "unknown",
+        },
     }
 
     input_state = {
@@ -90,7 +156,6 @@ def chat(body: ChatIn):
     interrupts = out.get("__interrupt__", [])
 
     if interrupts:
-
         request = interrupts[0].value
 
         return {
@@ -99,8 +164,16 @@ def chat(body: ChatIn):
             "approval_required": True,
         }
 
+    messages = out.get("messages", [])
+
+    reply = (
+        messages[-1].content
+        if messages
+        else "No response generated."
+    )
+
     return {
-        "reply": out["messages"][-1].content,
+        "reply": reply,
         "pending_action": None,
         "approval_required": False,
     }
@@ -115,19 +188,19 @@ def approve(body: ApproveIn):
 
     config = {
         "configurable": {
-            "thread_id": body.thread_id
+            "thread_id": body.thread_id,
         },
         "callbacks": [langfuse_handler],
         "run_name": "ReviewAssist Human Approval",
         "metadata": {
-            "thread_id": body.thread_id
-        }
+            "thread_id": body.thread_id,
+        },
     }
 
     out = graph.invoke(
         Command(
             resume={
-                "approved": body.approve
+                "approved": body.approve,
             }
         ),
         config,

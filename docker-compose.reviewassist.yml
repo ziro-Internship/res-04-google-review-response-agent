@@ -1,0 +1,26 @@
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reviewassist-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reviewassist-dashboard
+    command: streamlit run app/dashboard.py --server.address=0.0.0.0 --server.port=8501
+    ports:
+      - "8501:8501"
+    environment:
+      BACKEND_API_URL: "http://agent:8000"
+    depends_on:
+      - agent
+    restart: unless-stopped

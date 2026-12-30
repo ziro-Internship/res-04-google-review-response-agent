@@ -1,11 +1,32 @@
-
 """Modern full-width Streamlit dashboard for ReviewAssist."""
 
+# =========================================================
+# PROJECT IMPORT PATH
+# =========================================================
+
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
+# =========================================================
+# IMPORTS
+# =========================================================
+
+import os
+import json
 from html import escape
 from uuid import uuid4
 
 import httpx
 import streamlit as st
+
+from app.reviews.dashboard import render_review_queue
+from app.ui.landing import render_landing_page
 
 
 # =========================================================
@@ -21,6 +42,40 @@ st.set_page_config(
 
 
 # =========================================================
+# BACKEND CONFIGURATION
+# =========================================================
+
+def get_backend_api_url():
+    """
+    Resolve the FastAPI URL from environment configuration.
+
+    Supports:
+    - Local development: http://127.0.0.1:8000
+    - Render public URL: https://your-api.onrender.com
+    - Hostname with port: hostname:10000
+    - Complete HTTPS URL
+    """
+
+    api_url = os.getenv(
+        "BACKEND_API_URL",
+        "http://127.0.0.1:8000",
+    ).strip().rstrip("/")
+
+    if not api_url:
+        raise RuntimeError(
+            "BACKEND_API_URL is not configured."
+        )
+
+    if not api_url.startswith(("http://", "https://")):
+        api_url = f"https://{api_url}"
+
+    return api_url.rstrip("/")
+
+
+API_URL = get_backend_api_url()
+
+
+# =========================================================
 # CUSTOM CSS
 # =========================================================
 
@@ -31,82 +86,75 @@ st.markdown(
         'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
     );
 
-    /* GLOBAL */
     html, body, [class*="css"] {
         font-family: 'Inter', sans-serif;
     }
 
     .stApp,
-    [data-testid="stMain"] {
-        background: #f4f7fb !important;
+    .stMain {
+        background: #f7f9fc !important;
     }
 
     .block-container {
         max-width: 1500px;
-        padding-top: 1.8rem;
+        padding-top: 1.25rem;
         padding-bottom: 7rem;
     }
 
-    /* MAIN HEADINGS */
-    [data-testid="stMain"] h1,
-    [data-testid="stMain"] h2,
-    [data-testid="stMain"] h3,
-    [data-testid="stMain"] h4 {
+    .stMain h1,
+    .stMain h2,
+    .stMain h3,
+    .stMain h4 {
         color: #172b4d !important;
         font-weight: 800 !important;
     }
 
-    [data-testid="stMain"] p,
-    [data-testid="stMain"] li,
-    [data-testid="stMain"] label {
+    .stMain p,
+    .stMain li,
+    .stMain label {
         color: #263650 !important;
     }
 
-    [data-testid="stMain"] [data-testid="stMarkdownContainer"] p {
+    .stMain [data-testid="stMarkdownContainer"] p {
         color: #475569 !important;
         line-height: 1.8;
     }
 
-    /* SIDEBAR */
     [data-testid="stSidebar"] {
-        background: linear-gradient(
-            180deg,
-            #101b35 0%,
-            #1b3155 100%
-        ) !important;
-        border-right: 1px solid #263959;
+        background: #ffffff !important;
+        border-right: 1px solid #e4eaf3;
+        box-shadow: 8px 0 30px rgba(23, 43, 77, 0.025);
     }
 
     [data-testid="stSidebar"] * {
-        color: #edf3ff;
+        color: #52627a;
     }
 
     [data-testid="stSidebar"] h3 {
-        color: #ffffff !important;
+        color: #172554 !important;
     }
 
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-        color: #edf3ff !important;
+        color: #52627a !important;
     }
 
     .brand {
         font-size: 27px;
         font-weight: 800;
-        color: #ffffff !important;
+        color: #172554 !important;
         letter-spacing: -1px;
     }
 
     .brand span {
-        color: #62a5ff !important;
+        color: #2563eb !important;
     }
 
     .sidebar-caption {
-        color: #aabbd5 !important;
+        color: #7a8799 !important;
         font-size: 12px;
         margin-bottom: 25px;
     }
 
-    /* ALL TEXT INPUTS */
     [data-testid="stTextInput"] input {
         background: #ffffff !important;
         color: #172b4d !important;
@@ -129,38 +177,49 @@ st.markdown(
         box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12) !important;
     }
 
-    /* SIDEBAR INPUT OVERRIDE */
     [data-testid="stSidebar"] [data-testid="stTextInput"] input {
-        background: #223452 !important;
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-        border: 1px solid #496184 !important;
+        background: #ffffff !important;
+        color: #172554 !important;
+        -webkit-text-fill-color: #172554 !important;
+        border: 1px solid #cbd8ea !important;
     }
 
     [data-testid="stSidebar"] [data-testid="stTextInput"] input::placeholder {
-        color: #b7c5da !important;
-        -webkit-text-fill-color: #b7c5da !important;
+        color: #8491a5 !important;
+        -webkit-text-fill-color: #8491a5 !important;
     }
 
     [data-testid="stSidebar"] [data-testid="stTextInput"] label {
-        color: #edf3ff !important;
+        color: #52627a !important;
+        font-weight: 700;
     }
 
-    /* MAIN HEADER */
     .main-header {
         background: #ffffff !important;
         border: 1px solid #e7ebf2;
-        border-radius: 17px;
-        padding: 24px 28px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 15px rgba(20, 40, 80, 0.04);
+        border-radius: 15px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 28px rgba(20, 40, 80, 0.045);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .main-header::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #2563eb;
     }
 
     .main-title {
-        font-size: 28px;
+        font-size: 30px;
         font-weight: 800;
         color: #17233b !important;
-        letter-spacing: -1px;
+        letter-spacing: -1.2px;
     }
 
     .main-subtitle {
@@ -170,13 +229,13 @@ st.markdown(
         line-height: 1.7;
     }
 
-    /* STATUS CARDS */
     .status-card {
         background: #ffffff !important;
         border: 1px solid #e7ebf2;
-        border-radius: 13px;
-        padding: 17px;
-        min-height: 105px;
+        border-radius: 14px;
+        padding: 14px 16px;
+        min-height: 96px;
+        box-shadow: 0 6px 20px rgba(20, 40, 80, 0.035);
         overflow-wrap: anywhere;
     }
 
@@ -202,16 +261,13 @@ st.markdown(
         line-height: 1.5;
     }
 
-    /* WELCOME CARD */
     .welcome-card {
-        background: linear-gradient(
-            120deg,
-            #172b50,
-            #28548d
-        ) !important;
-        border-radius: 17px;
+        background: #172b50 !important;
+        border: 1px solid #233f6d;
+        border-radius: 16px;
         padding: 25px;
         margin: 20px 0;
+        box-shadow: 0 12px 32px rgba(23, 43, 77, 0.10);
     }
 
     .welcome-card h3 {
@@ -227,7 +283,6 @@ st.markdown(
         margin: 0;
     }
 
-    /* CHAT SECTION HEADINGS */
     .chat-section-title {
         color: #172b4d !important;
         font-size: 27px;
@@ -251,36 +306,37 @@ st.markdown(
         margin-bottom: 12px;
     }
 
-    /* TRY ASKING BUTTONS */
-    [data-testid="stMain"] .stButton > button {
+    .stMain .stButton > button {
         color: #17365f !important;
         background: #ffffff !important;
         border: 1px solid #d9e2ef !important;
-        border-radius: 11px !important;
+        border-radius: 10px !important;
         min-height: 44px;
         font-weight: 600 !important;
         transition: all 0.2s ease;
+        box-shadow: 0 3px 10px rgba(20, 40, 80, 0.025);
     }
 
-    [data-testid="stMain"] .stButton > button:hover {
+    .stMain .stButton > button:hover {
         color: #ffffff !important;
-        background: #244c83 !important;
-        border-color: #244c83 !important;
+        background: #2563eb !important;
+        border-color: #2563eb !important;
+        transform: translateY(-1px);
     }
 
-    [data-testid="stMain"] .stButton > button p {
+    .stMain .stButton > button p {
         color: inherit !important;
         font-weight: 600 !important;
     }
 
-    /* CHAT MESSAGES */
     [data-testid="stChatMessage"] {
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
-        border-radius: 15px;
+        border-radius: 14px;
         padding: 17px;
         margin-bottom: 14px;
         width: 100%;
+        box-shadow: 0 5px 16px rgba(20, 40, 80, 0.025);
     }
 
     [data-testid="stChatMessage"] p {
@@ -295,7 +351,6 @@ st.markdown(
         overflow-wrap: anywhere;
     }
 
-    /* CHAT INPUT - MAIN SEARCH / MESSAGE BAR */
     [data-testid="stChatInput"] {
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
@@ -340,12 +395,12 @@ st.markdown(
         background: #173f9a !important;
     }
 
-    /* CAPABILITIES EXPANDER */
     [data-testid="stExpander"] {
         background: #ffffff !important;
         border: 1px solid #dce3ee !important;
-        border-radius: 14px !important;
+        border-radius: 12px !important;
         overflow: hidden;
+        box-shadow: 0 4px 14px rgba(20, 40, 80, 0.025);
     }
 
     [data-testid="stExpander"] details,
@@ -394,7 +449,6 @@ st.markdown(
         line-height: 1.7;
     }
 
-    /* APPROVAL */
     .approval-card {
         background: #fff9eb !important;
         border: 1px solid #f1d48d;
@@ -416,25 +470,271 @@ st.markdown(
         line-height: 1.7;
     }
 
-    /* SIDEBAR BUTTON */
     [data-testid="stSidebar"] .stButton > button {
-        color: #ffffff !important;
-        background: #29466e !important;
-        border: 1px solid #49658a !important;
+        color: #17365f !important;
+        background: #ffffff !important;
+        border: 1px solid #dce5ef !important;
         border-radius: 10px;
         min-height: 42px;
+        box-shadow: 0 3px 10px rgba(20, 40, 80, 0.025);
     }
 
     [data-testid="stSidebar"] .stButton > button:hover {
-        background: #3b5f8e !important;
+        color: #ffffff !important;
+        background: #2563eb !important;
+        border-color: #2563eb !important;
     }
 
-    /* FOOTER */
     .dashboard-footer {
         text-align: center;
         color: #8491a5 !important;
         font-size: 11px;
         padding: 20px 5px 8px 5px;
+    }
+
+    .stMain [data-testid="stVerticalBlock"] {
+        opacity: 1 !important;
+        filter: none !important;
+    }
+
+    .stMain h1,
+    .stMain h2,
+    .stMain h3,
+    .stMain p,
+    .stMain label,
+    .stMain strong,
+    .stMain [data-testid="stMetricValue"],
+    .stMain [data-testid="stMetricLabel"] {
+        opacity: 1 !important;
+        filter: none !important;
+    }
+
+    .stMain [data-testid="stMarkdownContainer"] {
+        opacity: 1 !important;
+        filter: none !important;
+    }
+
+    [data-testid="stMetric"] {
+        background: #ffffff;
+        border: 1px solid #e4eaf3;
+        border-radius: 13px;
+        padding: 14px 16px;
+        min-height: 92px;
+        box-shadow: 0 6px 18px rgba(20, 40, 80, 0.035);
+    }
+
+    [data-testid="stMetricValue"] {
+        color: #172554 !important;
+        font-size: 26px !important;
+        font-weight: 800 !important;
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #8792a5 !important;
+        font-weight: 750;
+    }
+
+    [data-testid="stSelectbox"] > div,
+    [data-testid="stTextInput"]:not([data-testid="stSidebar"] *) > div {
+        border-radius: 10px;
+    }
+
+    [data-baseweb="select"] > div {
+        min-height: 43px;
+        background: #ffffff !important;
+        color: #172554 !important;
+        border: 1px solid #cbd8ea !important;
+        border-radius: 10px !important;
+        box-shadow: 0 3px 10px rgba(20, 40, 80, 0.025);
+    }
+
+    [data-testid="stContainer"] {
+        border-radius: 13px;
+    }
+
+    [data-testid="stProgress"] > div > div {
+        background: #2563eb !important;
+        border-radius: 999px;
+    }
+
+    [data-testid="stTextArea"] textarea {
+        background: #ffffff !important;
+        color: #172554 !important;
+        border: 1px solid #cbd8ea !important;
+        border-radius: 10px !important;
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 12px;
+        border-width: 1px;
+    }
+
+    .sidebar-brand-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 3px;
+    }
+
+    .sidebar-brand-mark {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 38px;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.16);
+    }
+
+    .sidebar-brand-mark svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .sidebar-panel {
+        background: #ffffff;
+        border: 1px solid #e4eaf3;
+        border-radius: 12px;
+        padding: 14px;
+        margin: 10px 0;
+        box-shadow: 0 5px 16px rgba(20, 40, 80, 0.035);
+    }
+
+    .sidebar-panel-title {
+        color: #172554;
+        font-size: 12px;
+        font-weight: 850;
+        margin-bottom: 5px;
+    }
+
+    .sidebar-panel-copy {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.55;
+    }
+
+    .workspace-name {
+        color: #172554;
+        font-size: 15px;
+        font-weight: 800;
+        margin-top: 8px;
+        line-height: 1.35;
+    }
+
+    .workspace-id {
+        color: #2563eb;
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: 0.4px;
+        margin-top: 4px;
+    }
+
+    .connection-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+    }
+
+    .system-status-panel {
+        padding: 15px;
+    }
+
+    .system-status-divider {
+        height: 1px;
+        background: #edf1f6;
+        margin: 12px 0;
+    }
+
+    .system-status-section-title {
+        color: #172554;
+        font-size: 11px;
+        font-weight: 850;
+        margin-bottom: 7px;
+    }
+
+    .system-status-icon {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 28px;
+        border-radius: 8px;
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .system-status-icon svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .connection-dot {
+        width: 9px;
+        height: 9px;
+        flex: 0 0 9px;
+        border-radius: 50%;
+        margin-top: 4px;
+    }
+
+    .connection-dot.connected {
+        background: #16a34a;
+        box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.10);
+    }
+
+    .connection-dot.disconnected {
+        background: #dc2626;
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.10);
+    }
+
+    .conversation-meta {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 5px;
+        margin-top: 8px;
+    }
+
+    .conversation-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .conversation-meta-row strong {
+        color: #172554;
+        font-size: 11px;
+    }
+
+    .status-active {
+        color: #166534;
+        background: #dcfce7;
+        border-radius: 999px;
+        padding: 4px 7px;
+        font-size: 9px;
+        font-weight: 850;
+    }
+
+    .assistant-capabilities {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .assistant-capability {
+        color: #2563eb;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 999px;
+        padding: 5px 7px;
+        font-size: 9px;
+        font-weight: 800;
     }
 
     #MainMenu,
@@ -463,6 +763,23 @@ if "pending_action" not in st.session_state:
 if "suggested_prompt" not in st.session_state:
     st.session_state.suggested_prompt = None
 
+if "show_landing_page" not in st.session_state:
+    st.session_state.show_landing_page = True
+
+if "selected_restaurant_id" not in st.session_state:
+    st.session_state.selected_restaurant_id = "REST001"
+
+
+# =========================================================
+# LANDING PAGE
+# =========================================================
+
+if st.session_state.show_landing_page:
+    render_landing_page(
+        restaurant_id=st.session_state.selected_restaurant_id,
+    )
+    st.stop()
+
 
 # =========================================================
 # SIDEBAR
@@ -472,58 +789,116 @@ with st.sidebar:
 
     st.markdown(
         """
-        <div class="brand">Review<span>Assist</span></div>
-        <div class="sidebar-caption">
-            AI-powered Google Review Management
+        <div class="sidebar-brand-row">
+            <div class="sidebar-brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white"
+                     stroke-width="1.8" stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/>
+                    <path d="M8 9h8M8 13h5"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand">REVIEW<span>ASSIST</span></div>
+                <div class="sidebar-caption">
+                    AI-Powered Google Review Management
+                </div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown("### Restaurant Workspace")
+    api_url = API_URL
 
-    api_url = st.text_input(
-        "Backend API URL",
-        value="http://127.0.0.1:8000",
-        help="Address of your running FastAPI backend.",
-    ).strip().rstrip("/")
-
-    restaurant_id = st.text_input(
-        "Restaurant ID",
-        value="REST001",
-        help="Enter the restaurant ID for this conversation.",
-    ).strip()
-
-    st.markdown("---")
-    st.markdown("### Backend Connection")
+    restaurant_id = st.session_state.selected_restaurant_id.strip()
 
     backend_online = False
 
     try:
         health = httpx.get(
             f"{api_url}/health",
-            timeout=3,
+            timeout=5,
         )
+        backend_online = bool(
+            health.is_success and health.json().get("ok")
+        )
+    except (httpx.HTTPError, ValueError):
+        backend_online = False
 
-        if health.is_success and health.json().get("ok"):
-            backend_online = True
-            st.success("Backend Connected")
-        else:
-            st.error("Backend Health Check Failed")
+    restaurant_name = restaurant_id or "No restaurant selected"
+    restaurants_path = PROJECT_ROOT / "data" / "generated" / "restaurants.json"
 
-    except httpx.HTTPError:
-        st.error("Backend Offline")
+    if restaurants_path.exists():
+        try:
+            restaurants = json.loads(
+                restaurants_path.read_text(encoding="utf-8")
+            )
+            selected = next(
+                (
+                    item
+                    for item in restaurants
+                    if str(item.get("restaurant_id", "")).upper()
+                    == restaurant_id.upper()
+                ),
+                None,
+            )
+            if selected:
+                restaurant_name = str(selected.get("name", restaurant_name))
+        except (json.JSONDecodeError, OSError):
+            pass
 
-    st.markdown("---")
-    st.markdown("### Conversation")
-
-    st.caption(
-        f"Session: {st.session_state.thread_id[:8]}..."
+    st.markdown(
+        f"""
+        <div class="sidebar-panel">
+            <div class="sidebar-panel-title">Restaurant Workspace</div>
+            <div class="sidebar-panel-copy">
+                Manage customer feedback and AI-generated responses for your restaurant.
+            </div>
+            <div class="workspace-name">{escape(restaurant_name)}</div>
+            <div class="workspace-id">{escape(restaurant_id or "Not selected")}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
+
+    with st.container(border=True):
+        st.markdown("**System Status**")
+
+        icon_col, status_col = st.columns([0.15, 0.85])
+        with icon_col:
+            st.markdown("●")
+        with status_col:
+            st.markdown(
+                "<div style='color:#172554;font-size:12px;font-weight:850;'>"
+                "Backend Connection"
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            if backend_online:
+                st.success("Backend Connected")
+                st.caption("ReviewAssist services are running.")
+            else:
+                st.error("Backend Disconnected")
+                st.caption("Check your backend connection.")
+
+        st.markdown("---")
+        st.markdown("**Current Conversation**")
+
+        session_col, status_col = st.columns(2)
+        with session_col:
+            st.caption("Session ID")
+            st.markdown(
+                f"**{escape(st.session_state.thread_id[:8])}**"
+            )
+        with status_col:
+            st.caption("Status")
+            st.success("Active")
 
     if st.button(
         "＋ New Conversation",
         use_container_width=True,
+        key="new_conversation_sidebar",
     ):
         st.session_state.thread_id = str(uuid4())
         st.session_state.messages = []
@@ -531,20 +906,26 @@ with st.sidebar:
         st.session_state.suggested_prompt = None
         st.rerun()
 
-    st.markdown("---")
-
     st.markdown(
         """
-        <div style="
-            font-size:12px;
-            color:#aabbd5;
-            line-height:2;
-        ">
-            <b>REVIEWASSIST AI</b><br>
-            Google Review Response Agent<br><br>
-            <span style="color:#62a5ff;">
-                AI drafts. Humans decide.
-            </span>
+        <div class="sidebar-panel">
+            <div class="sidebar-panel-title">Meet ReviewAssist AI</div>
+            <div class="sidebar-panel-copy">
+                Your Intelligent Review Management Assistant
+            </div>
+            <div class="sidebar-panel-copy" style="margin-top:7px;">
+                Analyze customer feedback, understand sentiment, detect critical
+                complaints, and generate personalized review responses using
+                restaurant-specific brand guidelines.
+            </div>
+            <div class="assistant-capabilities">
+                <span class="assistant-capability">Intelligent Review Analysis</span>
+                <span class="assistant-capability">AI Response Drafting</span>
+                <span class="assistant-capability">Human Approval</span>
+            </div>
+            <div class="sidebar-panel-copy" style="margin-top:9px;">
+                <strong>Human managers remain in control of every important decision.</strong>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -558,12 +939,12 @@ with st.sidebar:
 st.markdown(
     """
     <div class="main-header">
-        <div class="main-title">
-            Review Management Dashboard
-        </div>
+        <div class="main-title">REVIEWASSIST</div>
         <div class="main-subtitle">
-            Your intelligent assistant for restaurant reviews,
-            customer feedback and personalized responses.
+            AI-Powered Google Review Management
+        </div>
+        <div class="main-subtitle" style="color:#2563eb!important;font-weight:800;margin-top:4px;">
+            AI drafts. Humans decide.
         </div>
     </div>
     """,
@@ -592,9 +973,7 @@ with col1:
     )
 
 with col2:
-    safe_restaurant_id = escape(
-        restaurant_id or "Not selected"
-    )
+    safe_restaurant_name = escape(restaurant_name)
 
     st.markdown(
         f"""
@@ -603,7 +982,7 @@ with col2:
                 RESTAURANT WORKSPACE
             </div>
             <div class="status-value">
-                {safe_restaurant_id}
+                {safe_restaurant_name}
             </div>
             <div class="status-description">
                 Active restaurant ID
@@ -635,6 +1014,13 @@ with col3:
 
 
 st.write("")
+
+
+# =========================================================
+# REVIEW MANAGEMENT
+# =========================================================
+
+render_review_queue(restaurant_id)
 
 
 # =========================================================
@@ -894,8 +1280,6 @@ prompt = st.chat_input(
 )
 
 
-# Handle suggestion button prompts.
-
 if st.session_state.suggested_prompt:
 
     prompt = st.session_state.suggested_prompt
@@ -982,6 +1366,9 @@ st.markdown(
     <div class="dashboard-footer">
         ReviewAssist AI · Google Review Response Agent ·
         AI drafts. Humans decide.
+        <br>
+        Demonstration uses synthetic review data.
+        No live Google reviews are accessed or published.
     </div>
     """,
     unsafe_allow_html=True,

@@ -90,23 +90,106 @@ def format_search_results(content):
 # --------------------------------------------------
 
 def is_review_analysis_request(query: str) -> bool:
-    """Return True only for explicit customer-review analysis requests."""
+    """
+    Identify explicit review-analysis prompts and raw customer reviews.
 
-    normalized = query.lower()
+    Serious food-safety incidents must enter structured review analysis,
+    even when the user pastes only the review text.
+    """
 
+    normalized = re.sub(
+        r"\s+", " ", str(query or "").lower()
+    ).strip()
+
+    if not normalized:
+        return False
+
+    # Explicit review-analysis requests.
     mentions_review = bool(
-        re.search(r"\b(review|customer feedback)\b", normalized)
-    )
-
-    requests_analysis = bool(
         re.search(
-            r"\b(analy[sz]e|analysis|classify|sentiment|"
-            r"risk|draft|respond|response|reply)\b",
+            r"\b(review|customer feedback|google feedback)\b",
             normalized,
         )
     )
 
-    return mentions_review and requests_analysis
+    requests_analysis = bool(
+        re.search(
+            r"\b(analy[sz]e|analysis|classify|sentiment|risk|"
+            r"draft|respond|response|reply)\b",
+            normalized,
+        )
+    )
+
+    if mentions_review and requests_analysis:
+        return True
+
+    # Serious food-safety and hygiene incidents.
+    # A general mention of "food safety" alone is not sufficient.
+    serious_safety_concern = bool(
+        re.search(
+            r"\b("
+            r"plastic|glass|metal|stone|foreign object|"
+            r"food poisoning|got sick|fell sick|made me sick|"
+            r"contaminat(?:ed|ion)|raw chicken|undercooked|"
+            r"rotten|spoiled|mould|mold|"
+            r"food[- ]borne|"
+            r"unhygienic|poor hygiene|dirty kitchen|"
+            r"pest|cockroach|insect|hair in (?:my )?food"
+            r")\b",
+            normalized,
+        )
+    )
+
+    if serious_safety_concern:
+        return True
+
+    # Detect common raw customer-review subjects.
+    review_subject = bool(
+        re.search(
+            r"\b("
+            r"food|meal|biryani|dish|taste|flavour|flavor|"
+            r"service|staff|waiter|delivery|order|restaurant|cafe|café|"
+            r"ambience|atmosphere|cleanliness|hygiene|"
+            r"price|portion|menu"
+            r")\b",
+            normalized,
+        )
+    )
+
+    # Detect positive or negative customer opinions.
+    review_opinion = bool(
+        re.search(
+            r"\b("
+            r"delicious|excellent|great|good|amazing|awesome|"
+            r"wonderful|fantastic|love|loved|enjoy|enjoyed|"
+            r"tasty|fresh|friendly|polite|"
+            r"bad|poor|terrible|awful|disappoint(?:ed|ing)?|"
+            r"late|delay(?:ed)?|cold|overpriced|"
+            r"unacceptable|worst|recommend|"
+            r"not good|not worth"
+            r")\b",
+            normalized,
+        )
+    )
+
+    # Detect first-person customer experience language.
+    customer_experience_language = bool(
+        re.search(
+            r"\b("
+            r"i (?:found|ordered|visited|tried|ate|had|received|"
+            r"experienced|loved|enjoyed|was|were)|"
+            r"we (?:found|ordered|visited|tried|ate|had|"
+            r"experienced|loved|enjoyed)|"
+            r"customer (?:says|said|mentioned|reported|complained)|"
+            r"the (?:food|meal|biryani|dish|service|staff|delivery|order)"
+            r")\b",
+            normalized,
+        )
+    )
+
+    return review_subject and (
+        review_opinion or customer_experience_language
+    )
 
 
 # --------------------------------------------------
@@ -116,10 +199,8 @@ def is_review_analysis_request(query: str) -> bool:
 def build_graph(llm=None, checkpointer=None):
     """Build the ReviewAssist workflow."""
 
-    # Keep the original model available for structured output.
     base_model = llm or get_llm()
 
-    # Tool binding is used by the normal agent.
     model = base_model.bind_tools(TOOLS)
 
     # --------------------------------------------------
@@ -149,16 +230,14 @@ def build_graph(llm=None, checkpointer=None):
             and isinstance(messages[-1], HumanMessage)
         )
 
-        # Retrieve restaurant-specific guidelines.
+        # Retrieve restaurant-specific brand guidelines.
         guidelines = (
             retrieve_guidelines(restaurant_id, query_text)
             if restaurant_id and query_text
             else ""
         )
 
-        # Reset old analysis when a new user request arrives.
-        # This prevents a previous serious review from affecting
-        # the next ordinary search or conversation.
+        # Reset old analysis when a new user message arrives.
         reset_fields = {}
 
         if is_new_human_message:
@@ -361,12 +440,10 @@ def build_graph(llm=None, checkpointer=None):
         print("LLM RESPONSE:", reply.content)
         print("========================================\n")
 
-        result = {
+        return {
             **reset_fields,
             "messages": [reply],
         }
-
-        return result
 
     # --------------------------------------------------
     # ROUTE AFTER AGENT
@@ -575,8 +652,6 @@ def build_graph(llm=None, checkpointer=None):
         analysis = state.get("review_analysis") or {}
 
         # A review draft is not a tool call.
-        # Finish after its approval/rejection instead of
-        # sending it to ToolNode.
         if (
             analysis.get("requires_approval") is True
             and isinstance(last, AIMessage)

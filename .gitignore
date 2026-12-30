@@ -19,3 +19,10 @@ venv/
 # Local output
 evals/report.md
 *.log
+data/*
+!data/
+!data/README.md
+!data/reviews_mock.json
+!data/generated/
+!data/generated/
+!data/generated/*.json
