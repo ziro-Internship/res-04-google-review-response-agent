@@ -101,15 +101,35 @@ st.markdown(
         font-family: 'Inter', sans-serif;
     }
 
+    /* Full-width ReviewAssist workspace */
+    html,
+    body,
+    [data-testid="stAppViewContainer"],
     .stApp,
     .stMain {
-        background: #f7f9fc !important;
+        background: #f4f7ff !important;
     }
 
     .block-container {
-        max-width: 1500px;
-        padding-top: 1.25rem;
-        padding-bottom: 7rem;
+        max-width: none !important;
+        width: 100% !important;
+        padding-top: 1.35rem !important;
+        padding-left: clamp(1rem, 2.2vw, 2.25rem) !important;
+        padding-right: clamp(1rem, 2.2vw, 2.25rem) !important;
+        padding-bottom: 7rem !important;
+    }
+
+    [data-testid="stHeader"] {
+        background: #f4f7ff !important;
+        box-shadow: none !important;
+    }
+
+    [data-testid="stToolbar"] {
+        background: transparent !important;
+    }
+
+    [data-testid="stAppViewContainer"] > .main {
+        background: #f4f7ff !important;
     }
 
     .stMain h1,
@@ -360,6 +380,31 @@ st.markdown(
     [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {
         max-width: 100%;
         overflow-wrap: anywhere;
+    }
+
+    /* Matching bottom chat dock */
+    [data-testid="stBottom"],
+    [data-testid="stBottom"] > div,
+    [data-testid="stBottomBlockContainer"] {
+        background: #f4f7ff !important;
+        border-top: 1px solid #e1e9f8 !important;
+        box-shadow: none !important;
+    }
+
+    [data-testid="stBottom"]::before {
+        background: linear-gradient(
+            90deg,
+            #dbeafe,
+            #eff6ff,
+            #e0e7ff
+        ) !important;
+    }
+
+    [data-testid="stBottom"] [data-testid="stChatInput"] {
+        background: #ffffff !important;
+        border: 1px solid #c7d7f2 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 5px 22px rgba(37, 99, 235, 0.09) !important;
     }
 
     [data-testid="stChatInput"] {
@@ -746,6 +791,72 @@ st.markdown(
         padding: 5px 7px;
         font-size: 9px;
         font-weight: 800;
+    }
+
+    @media (max-width: 900px) {
+        .block-container {
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+        }
+
+        .main-title {
+            font-size: 25px;
+        }
+
+        .status-value {
+            font-size: 16px;
+        }
+    }
+
+        /* =========================================
+       RESTAURANT SEARCH TABLE — PREMIUM STYLE
+       ========================================= */
+
+    .stMain [data-testid="stMarkdownContainer"] table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        background: #ffffff !important;
+        color: #263650 !important;
+        border: 1px solid #d7e2f1 !important;
+        border-radius: 10px !important;
+        margin: 16px 0 !important;
+    }
+
+    .stMain [data-testid="stMarkdownContainer"] table thead th {
+        background: #eaf1ff !important;
+        color: #17365f !important;
+        -webkit-text-fill-color: #17365f !important;
+        font-size: 14px !important;
+        font-weight: 800 !important;
+        text-align: left !important;
+        padding: 14px 16px !important;
+        border: 1px solid #d7e2f1 !important;
+        opacity: 1 !important;
+    }
+
+    .stMain [data-testid="stMarkdownContainer"] table tbody td {
+        background: #ffffff !important;
+        color: #334155 !important;
+        -webkit-text-fill-color: #334155 !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        padding: 14px 16px !important;
+        border: 1px solid #d7e2f1 !important;
+        opacity: 1 !important;
+    }
+
+    .stMain [data-testid="stMarkdownContainer"] table tbody tr:nth-child(even) td {
+        background: #f7faff !important;
+    }
+
+    .stMain [data-testid="stMarkdownContainer"] table tbody tr:hover td {
+        background: #edf4ff !important;
+    }
+
+    .stMain [data-testid="stMarkdownContainer"] table strong {
+        color: #172b4d !important;
+        -webkit-text-fill-color: #172b4d !important;
+        font-weight: 800 !important;
     }
 
     #MainMenu,

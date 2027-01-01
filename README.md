@@ -1,378 +1,412 @@
-# RES-04 · Google Review Response Agent
+# ReviewAssist — Google Review Response Agent
 
-> An AI-powered agent that helps restaurant and café owners manage Google reviews by generating personalized, brand-aligned responses and escalating critical customer complaints for human review.
+> **AI drafts. Humans decide.**
 
-Built as part of the **Ziro.digital 20-Day Agent Internship**.
+ReviewAssist is an AI-powered review management assistant that helps restaurant and café owners understand customer feedback, analyze sentiment, identify serious complaints, and generate personalized responses using restaurant-specific brand guidelines.
 
----
+Built as part of the **Ziro.digital 20-Day Agent Internship — RES-04**.
 
-## Who Uses It
+**Demo:** [Add demo video link]
 
-The primary users are:
-
-- **Restaurant Owners:** Who want to maintain their online reputation without spending hours responding to reviews.
-- **Café Owners:** Who need consistent and personalized communication with customers.
-- **Restaurant Managers:** Who monitor customer feedback and handle complaints.
-
-### Problem
-
-Restaurant owners receive Google reviews regularly but often lack the time to respond to every review.
-
-Manually writing responses creates several challenges:
-
-- Delayed or unanswered customer reviews.
-- Generic copy-paste responses that damage customer trust.
-- Difficulty identifying serious complaints quickly.
-- Inconsistent communication and brand voice.
-- Time spent managing repetitive customer feedback.
-
-The agent addresses these problems through AI-powered review analysis, response generation, and human approval.
+**Repository:** https://github.com/ziro-Internship/res-04-google-review-response-agent
 
 ---
 
-## What It Does
+## 1. Project Overview
 
-- **Fetches Google Reviews:** Retrieves customer reviews from connected Google Business Profile locations.
-- **Classifies Reviews:** Categorizes reviews as Positive, Neutral, Negative, or Critical Complaint.
-- **Analyzes Sentiment:** Determines the sentiment and severity of customer feedback.
-- **Retrieves Brand Guidelines:** Uses RAG to retrieve restaurant-specific tone, personality, and response guidelines.
-- **Generates Personalized Replies:** Creates unique, professional responses based on the actual review.
-- **Detects Critical Complaints:** Flags issues involving food safety, hygiene, poor service, staff behavior, and refund requests.
-- **Human-in-the-Loop Approval:** Allows restaurant owners to review, edit, regenerate, approve, or reject responses.
-- **Publishes Approved Replies:** Posts the exact approved response to Google Business Profile.
-- **Tracks Analytics:** Monitors review trends, response activity, escalations, and approval statistics.
+Restaurants receive customer feedback regularly, but responding to every review manually can be time-consuming.
 
----
+ReviewAssist helps restaurant managers streamline this process through AI-powered review analysis and response generation while keeping humans in control of sensitive decisions.
 
-## How It Works
+### Key objectives
 
-The agent follows a structured workflow:
+- Understand customer feedback.
+- Identify positive, neutral, and negative sentiment.
+- Detect serious complaints involving food safety and hygiene.
+- Retrieve restaurant-specific brand guidelines.
+- Generate personalized response drafts.
+- Require human approval for sensitive actions.
+- Provide a centralized review management dashboard.
 
-```text
-Google Business Profile
-          |
-          v
-     Fetch Reviews
-          |
-          v
-   Review Classification
-          |
-          v
-   Sentiment & Risk Analysis
-          |
-          v
- Retrieve Brand Guidelines
-          |
-          v
-   Generate AI Response
-          |
-          v
-     Risk Evaluation
-          |
-          v
-   Human Approval Required
-          |
-     +----+----+
-     |         |
-   Reject    Approve
-     |         |
-     v         v
-  Stop /    Publish Reply
-  Revise        |
-                v
-          Save Analytics
-                |
-                v
-               END
+## 2. Features
+
+### Review Management
+- Browse synthetic customer reviews.
+- Filter reviews by restaurant and star rating.
+- Search reviewer names and review text.
+- Select individual reviews for analysis.
+
+### AI-Powered Analysis
+- Sentiment classification.
+- Risk-level assessment.
+- Serious complaint detection.
+- Explanation of the analysis.
+
+### AI Response Generation
+- Generate personalized customer responses.
+- Retrieve restaurant-specific brand guidelines.
+- Use review context to produce relevant drafts.
+- Avoid generic, repetitive responses.
+
+### Human-in-the-Loop Approval
+- Require approval for sensitive actions.
+- Support approval and rejection workflows.
+- Escalate serious food-safety and hygiene complaints.
+- Prevent unapproved actions from proceeding.
+
+### Multi-Client Configuration
+- Configure restaurant identity.
+- Select restaurant-specific guidelines.
+- Support different restaurant configurations.
+- Validate client configuration during application startup.
+
+### Restaurant Search
+- Search restaurants using restaurant names and location-related queries.
+- Display matching restaurant information.
+
+### Dashboard
+- Review statistics.
+- Rating distribution.
+- Customer review queue.
+- AI analysis results.
+- Response drafts.
+- Restaurant selection and configuration.
+
+## 3. Application Architecture
+
+```mermaid
+flowchart TD
+    A[Restaurant Owner / Manager] --> B[Streamlit Dashboard]
+
+    B --> C[FastAPI Backend]
+
+    C --> D[LangGraph Agent]
+
+    D --> E[Review Analysis]
+    D --> F[RAG Guideline Retrieval]
+    D --> G[Human Approval Workflow]
+
+    E --> H[LLM Integration]
+    F --> I[Restaurant Brand Guidelines]
+
+    J[Synthetic Review Dataset] --> E
+    K[Client Configuration] --> D
+
+    H --> L[AI Response Draft]
+    I --> L
+
+    L --> G
+
+    G -->|Approved| M[Mock Approved Action]
+    G -->|Rejected| N[Action Rejected]
+
+    M --> O[Workflow Result]
+    N --> O
+
+    O --> B
 ```
 
-### Agent Workflow
+### Main components
 
-1. Fetch new reviews from Google Business Profile.
-2. Classify each review and analyze sentiment.
-3. Retrieve relevant brand guidelines using RAG.
-4. Generate a personalized response using an LLM.
-5. Evaluate the response and customer complaint severity.
-6. Present the response to the restaurant owner.
-7. Wait for explicit human approval.
-8. Publish the approved response.
-9. Store review information, response history, and analytics.
+| Component | Responsibility |
+|---|---|
+| Streamlit | User interface and review dashboard |
+| FastAPI | Backend API |
+| LangGraph | Agent workflow orchestration |
+| LangChain | LLM integration |
+| Groq | LLM provider |
+| RAG | Restaurant-specific guideline retrieval |
+| JSON | Synthetic review and generated data |
+| YAML | Client configuration |
+| Docker | Containerization |
+| Pytest | Automated testing |
 
-**Important:** The agent never publishes a public response without explicit human approval.
+## 4. Technology Stack
 
----
+- **Language:** Python
+- **Frontend:** Streamlit
+- **Backend:** FastAPI
+- **Agent Framework:** LangGraph
+- **LLM Framework:** LangChain
+- **LLM Provider:** Groq
+- **Knowledge Retrieval:** Custom RAG retriever
+- **Configuration:** YAML
+- **Data Storage:** JSON-based synthetic demonstration data
+- **Testing:** Pytest
+- **Deployment:** Docker
 
-## Technology Stack
-
-| Component            | Technology                  |
-| -------------------- | --------------------------- |
-| Programming Language | Python                      |
-| Agent Orchestration  | LangGraph                   |
-| LLM Integration      | OpenAI / Groq               |
-| LLM Framework        | LangChain                   |
-| Backend API          | FastAPI                     |
-| Frontend Dashboard   | Streamlit                   |
-| RAG                  | FAISS                       |
-| Embeddings           | Sentence Transformers       |
-| Database             | SQLite / PostgreSQL         |
-| External Integration | Google Business Profile API |
-| Deployment           | Docker                      |
-
----
-
-## RAG Architecture
-
-The agent uses Retrieval-Augmented Generation (RAG) to generate responses that match each restaurant's communication style.
-
-### Knowledge Sources
-
-Restaurant-specific documents can contain:
-
-- Brand personality and tone.
-- Customer communication guidelines.
-- Preferred greetings and closing statements.
-- Phrases to avoid.
-- Complaint-handling policies.
-- Escalation guidelines.
-
-### RAG Workflow
+## 5. Project Structure
 
 ```text
-Brand Documents
-       |
-       v
- Document Loading
-       |
-       v
- Text Chunking
-       |
-       v
- Embedding Generation
-       |
-       v
- FAISS Vector Store
-       |
-       v
- Retrieve Relevant Guidelines
-       |
-       v
- LLM Response Generation
-```
-
----
-
-## Human-in-the-Loop
-
-Human approval is a mandatory part of the system.
-
-Restaurant owners can:
-
-- Review AI-generated responses.
-- Edit responses before publishing.
-- Regenerate responses.
-- Approve responses.
-- Reject responses.
-- Review escalated complaints.
-
-If an owner edits a response, the edited version must be approved before publication. Approval of an earlier draft does not authorize publishing a modified response.
-
-Critical complaints require special attention and escalation.
-
----
-
-## Project Structure
-
-```text
-google-review-response-agent/
+res-04-google-review-response-agent/
 │
 ├── app/
 │   ├── api.py
-│   ├── config.py
-│   ├── db.py
-│   ├── models.py
+│   ├── dashboard.py
 │   ├── graph.py
+│   ├── state.py
 │   ├── llm.py
-│   ├── rag.py
-│   ├── gbp.py
-│   └── prompts.py
+│   ├── auth.py
+│   ├── client_config.py
+│   │
+│   ├── reviews/
+│   │   ├── dashboard.py
+│   │   └── repository.py
+│   │
+│   ├── rag/
+│   │   └── retriever.py
+│   │
+│   ├── ui/
+│   │   └── landing.py
+│   │
+│   └── structured_output.py
 │
-├── brand_docs/
-│   └── brand_voice.md
+├── config/
+│   └── client.yaml
+│
+├── data/
+│   ├── reviews_mock.json
+│   └── generated/
+│       ├── restaurants.json
+│       ├── brand_guidelines.json
+│       ├── review_analysis.json
+│       └── ...
+│
+├── evals/
+│   └── run_evals.py
 │
 ├── tests/
-│   └── test_risk.py
 │
-├── .env.example
-├── .gitignore
-├── requirements.txt
+├── scripts/
+│
 ├── Dockerfile
 ├── docker-compose.yml
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── ADOPTION.md
 └── README.md
 ```
 
-*The structure will evolve as implementation progresses.*
+## 6. Installation and Setup
 
----
+### Prerequisites
 
-## Setup and Installation
+- Python 3.11 or newer
+- Git
+- pip
+- Groq API key
+- Docker (optional)
 
-### 1. Clone the Repository
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/ziro-Internship/res-04-google-review-response-agent.git
+
 cd res-04-google-review-response-agent
 ```
 
-### 2. Create a Virtual Environment
+### Step 2: Create a virtual environment
 
-**Windows:**
+**Windows PowerShell:**
 
-```cmd
+```powershell
 python -m venv .venv
-.venv\Scripts\activate
+
+.venv\Scripts\Activate.ps1
 ```
 
-**Linux / macOS:**
+### Step 3: Install dependencies
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
+```powershell
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### Step 4: Configure environment variables
 
-Copy the example configuration:
+Copy the example file:
 
-**Windows:**
-
-```cmd
-copy .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
-**Linux / macOS:**
+Add your required model provider credentials to `.env`.
 
-```bash
-cp .env.example .env
+Never commit API keys or expose secrets in public repositories.
+
+### Step 5: Start the FastAPI backend
+
+Open the first PowerShell terminal:
+
+```powershell
+uvicorn app.api:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Configure the required model provider and API credentials in `.env`.
+Check backend health:
 
-Never commit `.env` or expose API keys.
-
-### 5. Run the Application
-
-Start the FastAPI backend:
-
-```bash
-uvicorn app.api:app --reload
+```text
+http://127.0.0.1:8000/health
 ```
 
-Run the Streamlit dashboard:
+### Step 6: Start the Streamlit dashboard
 
-```bash
+Open a second PowerShell terminal:
+
+```powershell
+.venv\Scripts\Activate.ps1
+
 streamlit run app/dashboard.py
 ```
 
-*Run commands may be updated as the implementation evolves.*
+Open the local dashboard URL shown in the terminal, usually:
 
----
+```text
+http://localhost:8501
+```
 
-## Testing
+## 7. Client Configuration
 
-Run the test suite:
+ReviewAssist supports restaurant-specific configuration through:
 
-```bash
+```text
+config/client.yaml
+```
+
+The configuration includes:
+
+- Client name.
+- Restaurant ID.
+- Business type.
+- City.
+- Language.
+- Timezone.
+- Contact hours.
+- Currency.
+- Actions requiring approval.
+
+The application validates the configuration and checks that the configured restaurant exists in the restaurant dataset.
+
+See [ADOPTION.md](ADOPTION.md) for client onboarding and configuration details.
+
+## 8. Review Analysis and RAG
+
+ReviewAssist retrieves relevant restaurant-specific guidelines before generating a response.
+
+### Guideline information
+
+- Restaurant communication tone.
+- Preferred response style.
+- Customer acknowledgement rules.
+- Privacy restrictions.
+- Compensation and refund restrictions.
+- Escalation rules.
+
+### Workflow
+
+1. Select a customer review.
+2. Retrieve the relevant restaurant guidelines.
+3. Analyze sentiment and risk.
+4. Generate a personalized response draft.
+5. Present the result for human review.
+
+## 9. Human Approval and Safety
+
+Human oversight is a core design principle.
+
+The system requires approval for configured sensitive actions.
+
+Serious food-safety and hygiene complaints are escalated for management attention.
+
+The workflow supports rejection as well as approval.
+
+**ReviewAssist does not automatically publish responses to Google Business Profile.** The current project uses synthetic demonstration data and mock workflows.
+
+## 10. Running Tests and Evaluations
+
+Run the automated test suite:
+
+```powershell
 pytest -q
 ```
 
-Testing will cover:
+Run the agent evaluation:
 
-- Review classification.
-- Sentiment analysis.
-- Critical complaint detection.
-- Brand guideline retrieval.
-- Response generation.
-- Human approval workflow.
-- Publishing safeguards.
+```powershell
+python evals\run_evals.py
+```
 
----
+The tests and evaluations cover areas such as:
 
-## Analytics
+- Review repository and filtering.
+- Restaurant configuration.
+- Structured review analysis.
+- RAG guideline retrieval.
+- Agent workflow.
+- Human approval.
+- API behavior.
+- Safety and evaluation scenarios.
 
-The dashboard will provide insights into:
+**Last recorded verification:** 82 automated tests passed and 24/24 evaluation cases passed. Run the commands above to verify the current checkout.
 
-| Metric              | Description                                 |
-| ------------------- | ------------------------------------------- |
-| Reviews Processed   | Total number of reviews analyzed            |
-| Positive Reviews    | Number of positive customer reviews         |
-| Negative Reviews    | Number of negative customer reviews         |
-| Critical Complaints | Number of escalated complaints              |
-| Response Time       | Time taken to prepare and approve responses |
-| Approval Rate       | Percentage of AI drafts approved by owners  |
+## 11. Demo Workflow
 
----
+The five-minute demonstration covers:
 
-## Security and Reliability
+1. Introduction to ReviewAssist.
+2. Login and restaurant dashboard.
+3. Customer review queue and search.
+4. Sentiment and risk analysis.
+5. AI response generation.
+6. Human approval and rejection.
+7. Restaurant search.
+8. Architecture and project conclusion.
 
-The system is designed around the following principles:
+**Demo video:** [Add your recorded video link]
 
-- Secure API key and credential management.
-- Google OAuth authentication for authorized Business Profile access.
-- Restaurant-level data isolation.
-- Human approval before public actions.
-- Audit logs for approval and publishing activities.
-- Error handling and retry mechanisms.
-- Protection against prompt injection in customer review text.
-- No unnecessary exposure of customer information.
+## 12. Limitations and Future Improvements
 
----
+### Current limitations
 
-## Development Roadmap
+- Uses synthetic customer review data.
+- Does not fetch live Google Business Profile reviews.
+- Does not publish responses to Google.
+- Uses demonstration workflows for approval and publishing-related actions.
 
-| Day            | Milestone                                          |
-| -------------- | -------------------------------------------------- |
-| Day 1          | Kickoff, repository setup, Python environment      |
-| Day 2          | Problem definition and user requirements           |
-| Day 3          | Database schema and data model                     |
-| Day 4          | Synthetic review data generation                   |
-| Day 5          | Agent architecture and workflow design             |
-| Day 6–7        | Tools and tool testing                             |
-| Day 8          | LLM integration and prompt engineering             |
-| Day 9–11       | LangGraph agent implementation                     |
-| Day 12         | FastAPI integration                                |
-| Day 13         | Human approval workflow                            |
-| Day 14–15      | Evaluation and testing                             |
-| Day 16         | Docker and deployment                              |
-| Day 17         | Client adoption configuration                      |
-| Remaining days | Integration, improvements, and final demonstration |
+### Future improvements
 
----
+- Authorized Google Business Profile integration.
+- Persistent production database.
+- Advanced review analytics.
+- More sophisticated multilingual responses.
+- Production authentication and authorization.
+- Monitoring and audit reporting.
 
-## Current Development Status
+## 13. Development Milestones
 
-**Project:** RES-04 — Google Review Response Agent
+| Day | Milestone |
+|---|---|
+| 1–2 | Project kickoff and requirements |
+| 3–4 | Data models and synthetic data |
+| 5 | Architecture and design |
+| 6–7 | Tools and testing |
+| 8 | Structured LLM output |
+| 9–11 | LangGraph, RAG and approval workflow |
+| 12 | FastAPI and Streamlit integration |
+| 13–15 | Workflow improvements and evaluation |
+| 16 | Docker and deployment |
+| 17 | Multi-client adoption configuration |
+| 18 | Demo and documentation |
 
-**Current Phase:** Day 1 — Kickoff
-
-**Status:**
-
-- [x] Repository identified.
-- [x] Initial README reviewed.
-- [ ] Python environment setup verified.
-- [ ] Dependencies installed and tested.
-- [ ] First personal setup commit submitted.
-
----
-
-## Project Principle
+## 14. Project Principle
 
 **AI drafts. Humans decide.**
 
-The purpose of this agent is not to replace restaurant owners. It is to reduce repetitive work, improve customer communication, and help owners respond to reviews more effectively while keeping them in control of every public response.
+ReviewAssist is designed to reduce repetitive review-management work while helping restaurant owners maintain consistent customer communication.
+
+AI assists with understanding feedback and preparing responses, but humans remain responsible for sensitive decisions.
+
+---
+
+**Project:** RES-04 — Google Review Response Agent
