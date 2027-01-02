@@ -236,10 +236,19 @@ def render_review_queue(restaurant_id: str) -> None:
 
     with filter_col2:
         search_query = st.text_input(
-            "Search reviews",
-            placeholder="Search reviewer name or review text...",
+            "Search reviews or ask a question",
+            placeholder="e.g. Find negative customer reviews...",
+            help=(
+                "Try natural-language searches for positive reviews, "
+                "negative reviews, star ratings, food complaints "
+                "or recent complaints."
+            ),
             key="review_search",
         )
+
+    st.caption(
+        "You can search using normal keywords or natural-language questions."
+    )
 
     rating_filter = (
         None if selected_rating == "All ratings"
